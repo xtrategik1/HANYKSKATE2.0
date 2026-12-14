@@ -1,0 +1,5271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>XTRATEGIK VANDALS SKATE 1.0</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #0b0b0f;
+      color: #f4f4f6;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #rotate-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #09090d;
+      color: #f4f4f6;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+    #rotate-notice .rotate-icon {
+      font-size: 32px;
+      line-height: 1;
+      border: 2px solid #f4f4f6;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    #rotate-notice h2 {
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+    #rotate-notice p {
+      font-size: 12px;
+      color: #cbd5e1;
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #14141c;
+      border: 1px solid #2b2b3a;
+      border-radius: 6px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #20202c;
+      border: 1px solid #343446;
+      font-weight: 700;
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 940 / 300;
+      display: block;
+      background: #f4f4f6;
+      border: 2px solid #2b2b3a;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .gameover-overlay-link {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 72%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .gameover-overlay-link.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gameover-overlay-link.day {
+      background: #09090d;
+      color: #f4f4f6;
+      border: 1.5px solid #09090d;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .gameover-overlay-link.night {
+      background: #f4f4f6;
+      color: #09090d;
+      border: 1.5px solid #f4f4f6;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22);
+    }
+
+    .gameover-retry-btn {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 86%;
+      transform: translate(-50%, -50%);
+      z-index: 13;
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .gameover-retry-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gameover-retry-btn.day {
+      background: #facc15;
+      color: #09090d;
+      border: 1.5px solid #09090d;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .gameover-retry-btn.night {
+      background: #facc15;
+      color: #09090d;
+      border: 1.5px solid #f4f4f6;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.28);
+    }
+    .gameover-retry-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #mobile-top-controls {
+      display: none;
+    }
+
+    #mobile-bottom-jump {
+      display: none;
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #14141c;
+      border: 1px solid #2b2b3a;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      background: #222230;
+      color: #f4f4f6;
+      border: 1px solid #3a3a4e;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    button:hover {
+      background: #2e2e40;
+    }
+    button.active {
+      background: #f4f4f6;
+      color: #09090d;
+      border-color: #f4f4f6;
+    }
+    .hint {
+      color: #b8b8c8;
+      font-size: 11px;
+    }
+    .channel-link {
+      color: #f4f4f6;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .records-panel {
+      width: 100%;
+      background: #14141c;
+      border: 1px solid #2b2b3a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 11px;
+    }
+    .records-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      color: #d4d4e2;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .records-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+    }
+    .record-item {
+      background: #1b1b26;
+      border: 1px solid #2d2d3d;
+      border-radius: 4px;
+      padding: 5px 8px;
+      color: #e5e7eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+      #rotate-notice {
+        display: flex;
+      }
+      .wrap {
+        display: none;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+      html, body {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #09090d;
+      }
+      #rotate-notice {
+        display: none !important;
+      }
+      .wrap {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        min-height: 100dvh;
+        padding: 2px 6px 2px;
+        gap: 2px;
+        justify-content: space-between;
+        align-items: stretch;
+      }
+      .hud {
+        flex: 0 0 auto;
+        padding: 2px 6px;
+        gap: 4px;
+        font-size: 9px;
+        border-radius: 4px;
+      }
+      .hud-group {
+        gap: 4px;
+      }
+      .tag {
+        padding: 1px 4px;
+        font-size: 9px;
+      }
+      #statusText {
+        display: none;
+      }
+      .stage-box {
+        position: relative;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .stage-box canvas {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 5px;
+      }
+      .gameover-overlay-link {
+        top: 72%;
+        padding: 5px 10px;
+        font-size: 10px;
+      }
+      .gameover-retry-btn {
+        top: 86%;
+        padding: 6px 14px;
+        font-size: 10px;
+      }
+      #mobile-top-controls {
+        display: flex;
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        z-index: 15;
+        gap: 6px;
+        align-items: center;
+      }
+      #floatPauseBtn,
+      #floatShootBtn {
+        background: rgba(20, 20, 28, 0.86);
+        color: #f4f4f6;
+        border: 1.5px solid rgba(244, 244, 246, 0.72);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+        touch-action: manipulation;
+      }
+      #floatPauseBtn.active {
+        background: #f4f4f6;
+        color: #09090d;
+      }
+      #floatShootBtn:active {
+        background: #f4f4f6;
+        color: #09090d;
+        transform: scale(0.95);
+      }
+      #floatDuckBtn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        z-index: 15;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border-radius: 999px;
+        background: rgba(20, 20, 28, 0.72);
+        color: #f4f4f6;
+        border: 1.5px solid rgba(244, 244, 246, 0.72);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+        touch-action: none;
+      }
+      #floatDuckBtn svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+        pointer-events: none;
+      }
+      #floatDuckBtn:active {
+        background: rgba(244, 244, 246, 0.92);
+        color: #09090d;
+        transform: scale(0.95);
+      }
+      #mobile-bottom-jump {
+        display: flex;
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      #floatJumpBtn {
+        width: 100%;
+        height: 30px;
+        min-height: 30px;
+        max-height: 30px;
+        padding: 0;
+        border-radius: 5px;
+        background: rgba(24, 24, 34, 0.94);
+        color: #f4f4f6;
+        border: 1.5px solid rgba(244, 244, 246, 0.78);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        touch-action: manipulation;
+      }
+      #floatJumpBtn:active {
+        background: #f4f4f6;
+        color: #09090d;
+      }
+      .controls,
+      .records-panel {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="rotate-notice" aria-live="polite">
+    <div class="rotate-icon">↻ HORIZONTAL</div>
+    <h2>GIRA TU TELÉFONO EN HORIZONTAL</h2>
+    <p>XTRATEGIK VANDALS SKATE 1.0 se juega mejor en pantalla horizontal para ver la calle y los obstáculos con claridad.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="hud">
+      <div class="hud-group">
+        <span class="tag" id="scoreHud">PTS 00000</span>
+        <span class="tag" id="hiHud">RÉCORD 00000</span>
+        <span class="tag" id="livesHud">VIDAS: ♥♥♥ (3)</span>
+        <span class="tag" id="spotHud">SPOT 1 · DÍA · x1</span>
+      </div>
+      <div id="statusText">ESPACIO/↑ = SALTAR · ← = FRENONCITO · S/↓ = AGACHAR · A = DISPARAR · P = PAUSA</div>
+    </div>
+
+    <div class="stage-box">
+      <canvas id="game" width="940" height="300" aria-label="XTRATEGIK VANDALS SKATE 1.0"></canvas>
+      <a
+        id="gameoverYtLink"
+        class="gameover-overlay-link day"
+        href="https://www.youtube.com/cincorazas"
+        target="_blank"
+        rel="noopener noreferrer"
+      >YOUTUBE.COM/CINCORAZAS</a>
+      <button
+        id="gameoverRetryBtn"
+        class="gameover-retry-btn day"
+        type="button"
+      >REINTENTAR</button>
+      <div id="mobile-top-controls" aria-label="Controles superiores móvil">
+        <button id="floatPauseBtn" type="button">PAUSA</button>
+        <button id="floatShootBtn" type="button">DISPARO</button>
+      </div>
+      <button id="floatDuckBtn" type="button" aria-label="Agachar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="4" x2="12" y2="18"></line>
+          <polyline points="6 12 12 18 18 12"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-bottom-jump">
+      <button id="floatJumpBtn" type="button">SALTAR</button>
+    </div>
+
+    <div class="controls">
+      <div class="btns">
+        <button id="btnJump" type="button">SALTAR (ESPACIO)</button>
+        <button id="btnDuck" type="button">AGACHAR (S)</button>
+        <button id="btnShoot" type="button">DISPARAR (A)</button>
+        <button id="btnPause" type="button">PAUSA (P)</button>
+        <button id="btnRestart" type="button">REINICIAR (R)</button>
+        <button id="btnMute" type="button" class="active">AUDIO: ON</button>
+        <button id="btnClearRec" type="button">BORRAR RÉCORDS</button>
+      </div>
+      <div class="hint">
+        Canal: <a class="channel-link" href="https://www.youtube.com/cincorazas" target="_blank" rel="noopener noreferrer">youtube.com/cincorazas</a> · 1-UP TURBO + TENDIDO · Top 5 guardado
+      </div>
+    </div>
+
+    <div class="records-panel">
+      <div class="records-head">
+        <span>MEJORES MARCAS (TOP 5)</span>
+        <span id="recordsMeta">LOCAL</span>
+      </div>
+      <div class="records-list" id="recordsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreHud = document.getElementById("scoreHud");
+    const hiHud = document.getElementById("hiHud");
+    const livesHud = document.getElementById("livesHud");
+    const spotHud = document.getElementById("spotHud");
+    const statusText = document.getElementById("statusText");
+    const btnMute = document.getElementById("btnMute");
+    const btnPause = document.getElementById("btnPause");
+    const recordsList = document.getElementById("recordsList");
+    const btnClearRec = document.getElementById("btnClearRec");
+    const floatJumpBtn = document.getElementById("floatJumpBtn");
+    const floatDuckBtn = document.getElementById("floatDuckBtn");
+    const floatShootBtn = document.getElementById("floatShootBtn");
+    const floatPauseBtn = document.getElementById("floatPauseBtn");
+    const gameoverYtLink = document.getElementById("gameoverYtLink");
+    const gameoverRetryBtn = document.getElementById("gameoverRetryBtn");
+
+    const isTouchDevice =
+      window.matchMedia("(hover: none), (pointer: coarse)").matches ||
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0;
+
+    function syncMobileControlsVisibility() {
+      const show = isTouchDevice;
+      [floatPauseBtn, floatShootBtn, floatDuckBtn, floatJumpBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.setAttribute("aria-hidden", show ? "false" : "true");
+      });
+    }
+
+    syncMobileControlsVisibility();
+
+    const GROUND_Y = 252;
+    const GRAVITY = 2420;
+    const OLLIE_VEL = -755;
+    const TRICK_VEL = -685;
+    const TRAMPOLINE_VEL = -990;
+    const BASE_SPEED = 368;
+    const MAX_COMFORT_SPEED = 555;
+    const SPOT_SECONDS = 40;
+    const COIN_LIFE_THRESHOLD = 2000;
+    const OVERDRIVE_SCORE_THRESHOLD = 50000;
+    const SHOT_SPEED = 800;
+    const SHOOT_COOLDOWN_NORMAL = 0.22;
+    const MAX_LIVES = 3;
+    const INVULN_TIME = 1.1;
+    const TENDIDO_DURATION = 6.2;
+    const LIFE_STAR_DURATION = 5.5;
+    const GAMEOVER_LOCK_TIME = 0.65;
+    const RUN_SIGNATURE_DURATION = 5.0;
+    const SLIDE_COOLDOWN_TIME = 0.42;
+    const AUTO_SLIDE_COOLDOWN = 4.2;
+    const RECORDS_KEY = "xtrategik_skate_1_0_records_v1";
+
+    const AIR_TRICK_CATALOG = [
+      { name: "KICKFLIP", pts: 35, mode: "flip", spinSpeed: 17.5, turns: 1, tilt: -0.14 },
+      { name: "HEELFLIP", pts: 35, mode: "flip", spinSpeed: -17.5, turns: 1, tilt: 0.14 },
+      { name: "POP SHUVIT", pts: 30, mode: "shuvit", spinSpeed: 16.0, turns: 1, tilt: -0.06 },
+      { name: "360 FLIP", pts: 55, mode: "combo", spinSpeed: 19.0, turns: 1, tilt: -0.18 },
+      { name: "HARDFLIP", pts: 50, mode: "vertical", spinSpeed: 18.0, turns: 1, tilt: -0.22 },
+      { name: "DOUBLE FLIP", pts: 65, mode: "flip", spinSpeed: 22.0, turns: 2, tilt: -0.16 }
+    ];
+
+    const OBSTACLE_POOL = [
+      "patrol",
+      "ghost",
+      "drone",
+      "box",
+      "rail",
+      "hydrant",
+      "cones",
+      "overhead",
+      "manhole",
+      "trashcan",
+      "tape",
+      "barricade"
+    ];
+
+    const OVERDRIVE_OBSTACLE_POOL = [
+      "drone",
+      "ghost",
+      "patrol",
+      "tape",
+      "trashcan",
+      "rail",
+      "overhead",
+      "manhole",
+      "barricade",
+      "hydrant",
+      "cones",
+      "box"
+    ];
+
+    function isBoxObstacle(ob) {
+      return Boolean(ob && (ob.type === "box" || ob.type === "overhead"));
+    }
+
+    let state = "idle";
+    let cdStage = 0;
+    let cdTimer = 0;
+    let lives = MAX_LIVES;
+    let coinPointsForLife = 0;
+    let invulnTimer = 0;
+    let gameOverLockTimer = 0;
+    let runSignatureTimer = 0;
+    let playClock = 0;
+    let score = 0;
+    let streak = 0;
+    let lastSpot = 1;
+    let overdriveAnnounced = false;
+    let speed = BASE_SPEED;
+    let slideBrakeBoost = 0;
+    let slideCooldownTimer = 0;
+    let autoSlideCooldown = 2.6;
+    let groundOffset = 0;
+    let spawnTimer = 0.68;
+    let platformSpawnTimer = 1.85;
+    let trampolineSpawnTimer = 6.5;
+    let rampSpawnTimer = 3.8;
+    let bonusTimer = 2.0;
+    let plantSpawnTimer = 4.6;
+    let chelitaSpawnTimer = 5.6;
+    let porroSpawnTimer = 4.8;
+    let extraLifeTimer = 11.0;
+    let ufoTimer = 9.5;
+    let choloPowerTimer = 0;
+    let lastTendidoFinisherIdx = -1;
+    let lifeStarTimer = 0;
+    let kneeAbsorbTimer = 0;
+    let skateFlameTimer = 0;
+    let kamehamehaBeam = null;
+    let lightningBolts = [];
+    let shockwaveBlast = null;
+    let monkeySeboEffect = null;
+    let tagBombEffect = null;
+    let screenFlashTimer = 0;
+    let ducking = false;
+    let duckPointerId = null;
+    let duckTouchActive = false;
+    let duckBtnPressed = false;
+    let soundOn = true;
+    let lastTime = performance.now();
+    let animClock = 0;
+    let shakeTimer = 0;
+    let trickBanner = "";
+    let trickTimer = 0;
+    let obstacleUid = 1;
+    let patternQueue = [];
+    let lastObstacleKind = "";
+    let runRecorded = false;
+    let hudSyncAcc = 0;
+
+    const skater = {
+      x: 92,
+      y: GROUND_Y,
+      w: 34,
+      h: 48,
+      duckH: 27,
+      vy: 0,
+      jumpsLeft: 2,
+      flipAngle: 0,
+      trickType: "none",
+      trickSpinSpeed: 16,
+      trickTurns: 1,
+      trickTilt: 0,
+      powerslideTimer: 0,
+      powerslideDir: -1,
+      elevatedSourceY: GROUND_Y,
+      wasElevatedInAir: false,
+      shootCooldown: 0,
+      grindingRail: false,
+      grindScoreAcc: 0
+    };
+
+    let platforms = [];
+    let trampolines = [];
+    let boosters = [];
+    let ramps = [];
+    let obstacles = [];
+    let shots = [];
+    let ufoShots = [];
+    let ufos = [];
+    let extraLifeItems = [];
+    let bonuses = [];
+    let plantItems = [];
+    let chelitaItems = [];
+    let porroItems = [];
+    let particles = [];
+    let popups = [];
+    const passedObstacleIds = new Set();
+
+    const buildings = Array.from({ length: 11 }, (_, i) => {
+      const w = 54 + ((i * 19) % 44);
+      const h = 48 + ((i * 29) % 76);
+      const wins = Array.from({ length: 24 }, (_, k) => ((i * 7 + k * 3) % 5) !== 0);
+      return {
+        x: i * 108,
+        w,
+        h,
+        antenna: i % 3 === 1,
+        wins
+      };
+    });
+
+    const lamps = Array.from({ length: 5 }, (_, i) => ({
+      x: 110 + i * 225,
+      h: 64 + (i % 2) * 10
+    }));
+
+    function hasActivePower() {
+      return choloPowerTimer > 0 || lifeStarTimer > 0;
+    }
+
+    function isOverdrivePhase() {
+      return Math.floor(score) >= OVERDRIVE_SCORE_THRESHOLD;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistRecords(list) {
+      try {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    let records = loadRecords();
+    let hiScore = records.length > 0 ? Math.max(...records.map((r) => r.score || 0)) : 0;
+
+    function formatDateShort(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderRecords() {
+      if (!recordsList) return;
+      if (records.length === 0) {
+        recordsList.innerHTML = `<div class="record-item">Sin partidas registradas aún.</div>`;
+        return;
+      }
+      recordsList.innerHTML = records
+        .slice(0, 5)
+        .map(
+          (r, idx) => `
+          <div class="record-item">
+            #${idx + 1} · ${pad5(r.score)} PTS · SPOT ${r.spot} · ${formatDateShort(r.date)}
+          </div>`
+        )
+        .join("");
+    }
+
+    function saveRunRecord(finalScore, finalSpot) {
+      const cleanScore = Math.max(0, Math.floor(finalScore));
+      if (cleanScore <= 0) return;
+      records.push({
+        score: cleanScore,
+        spot: Math.max(1, finalSpot || 1),
+        date: Date.now()
+      });
+      records.sort((a, b) => b.score - a.score || b.date - a.date);
+      records = records.slice(0, 15);
+      hiScore = Math.max(hiScore, records[0].score);
+      persistRecords(records);
+      renderRecords();
+    }
+
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmMode = "none";
+    let bgmStep = 0;
+
+    function ensureAudio() {
+      if (!soundOn) return;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = "square", gainPeak = 0.08, slideTo = null, delay = 0) {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playNoise(duration = 0.12, gainPeak = 0.09, filterFreq = 900, delay = 0) {
+      if (!soundOn || !audioCtx) return;
+      const sampleRate = audioCtx.sampleRate;
+      const frameCount = Math.max(1, Math.floor(sampleRate * duration));
+      const buffer = audioCtx.createBuffer(1, frameCount, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < frameCount; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime + delay);
+
+      const gain = audioCtx.createGain();
+      const t0 = audioCtx.currentTime + delay;
+      gain.gain.setValueAtTime(gainPeak, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(t0);
+      src.stop(t0 + duration + 0.02);
+    }
+
+    const sfx = {
+      ollie() {
+        playTone(170, 0.09, "square", 0.075, 430);
+      },
+      trampoline() {
+        playTone(155, 0.09, "triangle", 0.095, 540, 0);
+        playTone(280, 0.14, "square", 0.075, 860, 0.04);
+        playNoise(0.06, 0.05, 1400, 0);
+      },
+      booster() {
+        playTone(180, 0.14, "sawtooth", 0.11, 820, 0);
+        playTone(420, 0.15, "square", 0.085, 1160, 0.03);
+        playNoise(0.14, 0.095, 1650, 0);
+      },
+      surfaceLaunch() {
+        playTone(210, 0.08, "square", 0.08, 520);
+        playTone(340, 0.09, "triangle", 0.07, 680, 0.03);
+      },
+      kneeAbsorb() {
+        playTone(190, 0.07, "triangle", 0.075, 110);
+        playNoise(0.06, 0.055, 780, 0.01);
+      },
+      powerslide() {
+        playNoise(0.11, 0.075, 1650, 0);
+        playTone(240, 0.08, "sawtooth", 0.045, 130, 0);
+      },
+      trick() {
+        playTone(390, 0.07, "square", 0.07, 590);
+        playTone(590, 0.09, "square", 0.07, 880, 0.055);
+      },
+      shoot() {
+        playTone(760, 0.06, "square", 0.075, 210);
+      },
+      coin() {
+        playTone(987.77, 0.065, "square", 0.065);
+        playTone(1318.51, 0.11, "square", 0.065, null, 0.06);
+      },
+      superCoin() {
+        playTone(784, 0.07, "square", 0.08, 1046, 0);
+        playTone(1046, 0.08, "square", 0.08, 1318, 0.065);
+        playTone(1568, 0.14, "triangle", 0.085, null, 0.13);
+      },
+      plant() {
+        playTone(330, 0.08, "triangle", 0.08, 495);
+        playTone(495, 0.08, "triangle", 0.08, 660, 0.06);
+        playTone(660, 0.12, "square", 0.07, 990, 0.12);
+      },
+      porro() {
+        playTone(293.66, 0.08, "triangle", 0.08, 440);
+        playTone(587.33, 0.13, "sine", 0.08, 783.99, 0.07);
+      },
+      tendidoPower() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, 0.085, "square", 0.075, n * 1.04, idx * 0.065);
+        });
+      },
+      kamehameha() {
+        playNoise(0.34, 0.12, 1350, 0);
+        playTone(140, 0.36, "sawtooth", 0.1, 620, 0);
+        playTone(520, 0.28, "square", 0.085, 1280, 0.05);
+        playTone(980, 0.22, "triangle", 0.08, 260, 0.14);
+      },
+      lightningStorm() {
+        playNoise(0.42, 0.15, 2100, 0);
+        playTone(120, 0.32, "sawtooth", 0.11, 45, 0);
+        playTone(1320, 0.11, "square", 0.08, 420, 0.04);
+        playTone(1560, 0.12, "square", 0.08, 510, 0.14);
+        playTone(1180, 0.14, "sawtooth", 0.08, 290, 0.24);
+      },
+      shockwaveQuake() {
+        playNoise(0.36, 0.14, 520, 0);
+        playTone(135, 0.34, "sawtooth", 0.11, 38, 0);
+        playTone(220, 0.16, "square", 0.075, 68, 0.08);
+      },
+      fanBarrage() {
+        playNoise(0.22, 0.1, 1850, 0);
+        [660, 784, 988, 1175].forEach((freq, idx) => {
+          playTone(freq, 0.08, "square", 0.075, freq * 0.65, idx * 0.045);
+        });
+      },
+      monkeySebo() {
+        playTone(148, 0.16, "sawtooth", 0.11, 68, 0);
+        playTone(112, 0.19, "square", 0.09, 54, 0.09);
+        playNoise(0.24, 0.11, 460, 0.02);
+        playTone(587.33, 0.07, "triangle", 0.07, 880, 0.21);
+      },
+      tagBomb() {
+        playNoise(0.26, 0.13, 2800, 0);
+        playNoise(0.22, 0.12, 680, 0.06);
+        playTone(175, 0.2, "sawtooth", 0.095, 52, 0.04);
+        playTone(620, 0.11, "square", 0.075, 1120, 0.08);
+      },
+      knockdown() {
+        playNoise(0.14, 0.11, 650);
+        playTone(220, 0.14, "sawtooth", 0.08, 75);
+      },
+      armorHit() {
+        playTone(460, 0.05, "square", 0.06, 310);
+        playNoise(0.05, 0.05, 1800);
+      },
+      ricochet() {
+        playTone(1250, 0.06, "triangle", 0.055, 620);
+      },
+      explosion(scale = 1) {
+        playNoise(0.28 * scale, Math.min(0.16, 0.12 * scale), 420);
+        playTone(145, 0.24 * scale, "sawtooth", 0.1, 42);
+      },
+      lifeLost() {
+        playTone(300, 0.11, "sawtooth", 0.09, 150);
+        playTone(190, 0.14, "square", 0.08, 95, 0.09);
+      },
+      lifeGain() {
+        const seq = [
+          { f: 440.00, d: 0.065, t: 0.00, type: "square" },
+          { f: 554.37, d: 0.065, t: 0.06, type: "square" },
+          { f: 659.25, d: 0.065, t: 0.12, type: "square" },
+          { f: 880.00, d: 0.075, t: 0.18, type: "square" },
+          { f: 783.99, d: 0.065, t: 0.25, type: "triangle" },
+          { f: 1046.50, d: 0.15, t: 0.31, type: "square" }
+        ];
+        seq.forEach((n) => {
+          playTone(n.f, n.d, n.type, 0.082, n.f * 1.03, n.t);
+        });
+      },
+      spotUp() {
+        playTone(440, 0.07, "square", 0.065);
+        playTone(554.37, 0.07, "square", 0.065, null, 0.07);
+        playTone(659.25, 0.12, "square", 0.07, null, 0.14);
+      },
+      startFanfare() {
+        playTone(330, 0.08, "square", 0.075);
+        playTone(440, 0.08, "square", 0.075, null, 0.08);
+        playTone(554.37, 0.12, "square", 0.08, null, 0.16);
+      },
+      mamasJingle() {
+        const melody = [
+          { f: 392.00, d: 0.13, t: 0.00 },
+          { f: 392.00, d: 0.13, t: 0.15 },
+          { f: 440.00, d: 0.13, t: 0.30 },
+          { f: 392.00, d: 0.13, t: 0.45 },
+          { f: 523.25, d: 0.16, t: 0.60 },
+          { f: 493.88, d: 0.24, t: 0.78 }
+        ];
+        melody.forEach((m) => {
+          playTone(m.f, m.d, "square", 0.085, null, m.t);
+          playTone(m.f * 0.5, m.d, "triangle", 0.06, null, m.t);
+        });
+      }
+    };
+
+    function stopBgmLoop() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      bgmMode = "none";
+    }
+
+    function getDesiredBgmMode() {
+      if (choloPowerTimer > 0) return "star";
+      if (lifeStarTimer > 0) return "life_star";
+      return "punk";
+    }
+
+    function tickBgmStep() {
+      if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+      if (state !== "playing") return;
+
+      if (bgmMode === "star") {
+        const starBass = [130.81, 146.83, 164.81, 196.00, 220.00, 196.00, 164.81, 146.83];
+        const starLead = [523.25, 659.25, 783.99, 1046.50, 880.00, 1046.50, 783.99, 659.25];
+        const idx = bgmStep % starBass.length;
+        playTone(starBass[idx], 0.095, "triangle", 0.045);
+        playTone(starLead[idx], 0.085, "square", 0.04);
+        if (bgmStep % 2 === 0) {
+          playNoise(0.03, 0.028, 2500);
+        }
+        bgmStep++;
+      } else if (bgmMode === "life_star") {
+        const fastBass = [164.81, 196.00, 220.00, 246.94, 293.66, 261.63, 220.00, 196.00];
+        const fastLead = [659.25, 783.99, 880.00, 987.77, 1174.66, 1046.50, 880.00, 783.99];
+        const idx = bgmStep % fastBass.length;
+        playTone(fastBass[idx], 0.072, "sawtooth", 0.042, fastBass[idx] * 1.03);
+        playTone(fastLead[idx], 0.072, "square", 0.048);
+        playTone(fastLead[(idx + 2) % fastLead.length] * 0.5, 0.065, "sawtooth", 0.028);
+        playNoise(0.025, 0.036, 3100);
+        bgmStep++;
+      } else {
+        const powerChords = [
+          82.41, 82.41, 82.41, 82.41,
+          65.41, 65.41, 65.41, 65.41,
+          98.00, 98.00, 98.00, 98.00,
+          73.42, 73.42, 73.42, 73.42
+        ];
+        const catchyRiff = [
+          659.25, 659.25, 783.99, 659.25,
+          523.25, 523.25, 659.25, 783.99,
+          783.99, 783.99, 880.00, 783.99,
+          587.33, 587.33, 659.25, 587.33
+        ];
+        const idx = bgmStep % 16;
+        const root = powerChords[idx];
+        const lead = catchyRiff[idx];
+
+        if (idx % 4 === 0) {
+          playTone(115, 0.065, "sine", 0.075, 42);
+        }
+        if (idx === 4 || idx === 12 || idx === 15) {
+          playNoise(0.055, 0.055, 1650);
+        } else {
+          playNoise(0.022, 0.022, 4200);
+        }
+
+        playTone(root, 0.075, "sawtooth", 0.044);
+        playTone(root * 1.498, 0.07, "sawtooth", 0.03);
+        playTone(lead, 0.072, "square", 0.042);
+
+        bgmStep++;
+      }
+    }
+
+    function startBgmLoop(mode) {
+      if (!soundOn) return;
+      if (bgmMode === mode && bgmTimer) return;
+      stopBgmLoop();
+      bgmMode = mode;
+      bgmStep = 0;
+      const intervalMs = mode === "star" ? 112 : mode === "life_star" ? 84 : 118;
+      bgmTimer = setInterval(tickBgmStep, intervalMs);
+    }
+
+    function playTick(isGo = false) {
+      if (isGo) {
+        playTone(880, 0.16, "square", 0.09);
+      } else {
+        playTone(520, 0.08, "square", 0.07);
+      }
+    }
+
+    function pad5(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(5, "0");
+    }
+
+    function getSpot() {
+      return Math.floor(playClock / SPOT_SECONDS) + 1;
+    }
+
+    function isNightSpot() {
+      return getSpot() % 2 === 1;
+    }
+
+    function getMultiplier() {
+      return 1 + Math.min(4, Math.floor(streak / 4));
+    }
+
+    function addScore(basePoints) {
+      const gained = Math.round(basePoints * getMultiplier());
+      score += gained;
+      if (score > hiScore) {
+        hiScore = Math.floor(score);
+      }
+      if (!overdriveAnnounced && isOverdrivePhase()) {
+        overdriveAnnounced = true;
+        patternQueue = [];
+        trickBanner = "50K+ FASE CALLEJERA!";
+        trickTimer = 1.25;
+        addPopup("50K+ OBSTÁCULOS TURBO!", canvas.width * 0.5, 84, 1.2);
+        sfx.spotUp();
+      }
+      return gained;
+    }
+
+    function tryClaimCoinLife(x, y) {
+      if (lives >= MAX_LIVES) return false;
+      if (coinPointsForLife < COIN_LIFE_THRESHOLD) return false;
+      coinPointsForLife -= COIN_LIFE_THRESHOLD;
+      lives += 1;
+      addPopup(`+1 VIDA MONEDAS!`, x, y - 16, 1.15);
+      trickBanner = `+1 VIDA MONEDAS!`;
+      trickTimer = 1.05;
+      addParticles(x, y, 18, 1.25);
+      sfx.lifeGain();
+      return true;
+    }
+
+    function recordCoinPoints(baseCoinPts, x, y) {
+      const gained = addScore(baseCoinPts);
+      coinPointsForLife += gained;
+      tryClaimCoinLife(x, y);
+      return gained;
+    }
+
+    function bumpStreak(amount = 1) {
+      streak = Math.min(20, streak + amount);
+    }
+
+    function resetStreak() {
+      streak = 0;
+    }
+
+    function awardTrick(label, basePts) {
+      bumpStreak(1);
+      const gained = addScore(basePts);
+      const mult = getMultiplier();
+      trickBanner = `${label} x${mult} +${gained}`;
+      trickTimer = 0.95;
+      addPopup(`${label} x${mult} +${gained}`, skater.x + skater.w * 0.5, skater.y - skater.h - 14, 0.9);
+      sfx.trick();
+      updateHud();
+    }
+
+    function addPopup(text, x, y, life = 0.85) {
+      if (popups.length >= 10) popups.shift();
+      popups.push({ text, x, y, vy: -34, life, maxLife: life });
+    }
+
+    function syncPauseBtn() {
+      const isPaused = state === "paused";
+      if (btnPause) {
+        btnPause.textContent = isPaused ? "REANUDAR (P)" : "PAUSA (P)";
+        btnPause.classList.toggle("active", isPaused);
+      }
+      if (floatPauseBtn) {
+        floatPauseBtn.textContent = isPaused ? "SEGUIR" : "PAUSA";
+        floatPauseBtn.classList.toggle("active", isPaused);
+      }
+    }
+
+    function syncGameOverControls() {
+      const showGo = state === "gameover";
+      const night = isNightSpot();
+      const themeClass = night ? "night" : "day";
+      const otherClass = night ? "day" : "night";
+
+      if (gameoverYtLink) {
+        gameoverYtLink.classList.toggle("visible", showGo);
+        gameoverYtLink.classList.remove(otherClass);
+        gameoverYtLink.classList.add(themeClass);
+      }
+      if (gameoverRetryBtn) {
+        gameoverRetryBtn.classList.toggle("visible", showGo);
+        gameoverRetryBtn.classList.remove(otherClass);
+        gameoverRetryBtn.classList.add(themeClass);
+        gameoverRetryBtn.disabled = !showGo || gameOverLockTimer > 0;
+        gameoverRetryBtn.textContent = gameOverLockTimer > 0 ? "ESPERA..." : "REINTENTAR";
+      }
+    }
+
+    function setDuckState(active) {
+      ducking = Boolean(active);
+    }
+
+    function releaseDuckPointer(pointerId = null) {
+      if (pointerId !== null && duckPointerId !== null && pointerId !== duckPointerId) {
+        return;
+      }
+      if (duckPointerId !== null && floatDuckBtn && typeof floatDuckBtn.releasePointerCapture === "function") {
+        try {
+          floatDuckBtn.releasePointerCapture(duckPointerId);
+        } catch (_) {}
+      }
+      duckPointerId = null;
+      duckTouchActive = false;
+      duckBtnPressed = false;
+      setDuckState(false);
+    }
+
+    function updateHud(force = false) {
+      const shownScore = Math.floor(score);
+      const shownHi = Math.max(hiScore, shownScore);
+      const spot = getSpot();
+      const cycleLabel = isNightSpot() ? "NOCHE" : "DÍA";
+      const mult = getMultiplier();
+      const odTag = shownScore >= OVERDRIVE_SCORE_THRESHOLD ? " · 50K+" : "";
+
+      if (force || scoreHud.textContent !== `PTS ${pad5(shownScore)}`) {
+        scoreHud.textContent = `PTS ${pad5(shownScore)}`;
+      }
+      hiHud.textContent = `RÉCORD ${pad5(shownHi)}`;
+      livesHud.textContent = `VIDAS: ${"♥".repeat(Math.max(0, lives))}${"♡".repeat(Math.max(0, MAX_LIVES - lives))} (${lives})`;
+      spotHud.textContent = `SPOT ${spot} · ${cycleLabel} · x${mult}${odTag}`;
+
+      const readyText = isTouchDevice
+        ? "HORIZONTAL: TOCA / SALTAR · AGACHAR · DISPARO · PAUSA"
+        : "ESPACIO/↑ = SALTAR · ← = FRENONCITO · S/↓ = AGACHAR · A = DISPARAR · P = PAUSA";
+
+      if (state === "idle") statusText.textContent = readyText;
+      else if (state === "countdown") statusText.textContent = "TRUCHA HOMIE...";
+      else if (state === "paused") statusText.textContent = "PAUSADO";
+      else if (state === "gameover") {
+        statusText.textContent = gameOverLockTimer > 0
+          ? "MAMAS! ESPERA UN SEGUNDO..."
+          : "MAMAS! TOCA REINTENTAR O PULSA R";
+      } else if (choloPowerTimer > 0) {
+        statusText.textContent = `TENDIDO ACTIVO (${choloPowerTimer.toFixed(1)}s) · PODER BLOQUEADO HASTA FIN`;
+      } else if (lifeStarTimer > 0) {
+        statusText.textContent = `1-UP TURBO (${lifeStarTimer.toFixed(1)}s) · PODER BLOQUEADO HASTA FIN`;
+      } else {
+        statusText.textContent = `SPOT ${spot}${odTag} · RACHA ${streak} (x${mult}) · MONEDAS VIDA ${coinPointsForLife}/${COIN_LIFE_THRESHOLD}`;
+      }
+      syncPauseBtn();
+      syncGameOverControls();
+    }
+
+    function addParticles(x, y, count = 10, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= 90) particles.shift();
+        const ang = -Math.PI * Math.random();
+        const spd = (90 + Math.random() * 230) * speedScale;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          size: 2 + Math.floor(Math.random() * 3),
+          life: 0.25 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function spawnRearSkateFlame(x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= 95) particles.shift();
+        const spdX = -(160 + Math.random() * 210);
+        const spdY = -30 - Math.random() * 110;
+        particles.push({
+          x: x - Math.random() * 6,
+          y: y + (Math.random() - 0.5) * 4,
+          vx: spdX,
+          vy: spdY,
+          size: 3 + Math.floor(Math.random() * 3),
+          life: 0.16 + Math.random() * 0.14,
+          color: i % 2 === 0 ? "#f97316" : "#facc15"
+        });
+      }
+    }
+
+    function triggerDynamicPowerslide(withSound = true, withPopup = false) {
+      if (state !== "playing") return false;
+      if (!isStandingOnAnySurface()) return false;
+      if (skater.powerslideTimer > 0 || slideCooldownTimer > 0) return false;
+
+      skater.powerslideTimer = 0.26;
+      skater.powerslideDir = Math.random() < 0.5 ? -1 : 1;
+      slideCooldownTimer = SLIDE_COOLDOWN_TIME;
+      slideBrakeBoost = Math.min(82, slideBrakeBoost + 48);
+      skater.grindingRail = false;
+      addParticles(skater.x + 8, skater.y - 2, 14, 1.15);
+      if (withPopup) {
+        addPopup("FRENONCITO!", skater.x + skater.w * 0.5, skater.y - 24, 0.62);
+      }
+      if (withSound) {
+        sfx.powerslide();
+      }
+      return true;
+    }
+
+    function triggerPowerslideTap() {
+      ensureAudio();
+      if (state !== "playing") return;
+      triggerDynamicPowerslide(true, true);
+    }
+
+    function spawnPorroFromWeed(x, y) {
+      if (porroItems.length >= 4) return;
+      porroItems.push({
+        x,
+        baseY: y - 8,
+        y: y - 8,
+        w: 26,
+        h: 11,
+        pts: 180,
+        bob: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnPorro() {
+      if (porroItems.length >= 3) {
+        porroSpawnTimer = 5.0 + Math.random() * 3.0;
+        return;
+      }
+      const yPos = GROUND_Y - (42 + Math.floor(Math.random() * 54));
+      porroItems.push({
+        x: canvas.width + 26,
+        baseY: yPos,
+        y: yPos,
+        w: 26,
+        h: 11,
+        pts: 180,
+        bob: Math.random() * Math.PI * 2
+      });
+      porroSpawnTimer = 5.4 + Math.random() * 3.6;
+    }
+
+    function spawnRareExtraLife() {
+      if (hasActivePower()) return;
+      const yPos = GROUND_Y - (52 + Math.floor(Math.random() * 44));
+      extraLifeItems.push({
+        x: canvas.width + 26,
+        baseY: yPos,
+        y: yPos,
+        w: 24,
+        h: 14,
+        bob: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnRareUfo() {
+      if (ufos.length >= 1) return;
+      const yPos = 42 + Math.floor(Math.random() * 34);
+      const candidate = {
+        x: canvas.width + 32,
+        baseY: yPos,
+        y: yPos,
+        w: 44,
+        h: 19,
+        hp: 3,
+        hitFlash: 0,
+        bob: Math.random() * Math.PI * 2,
+        shotsRemaining: 2,
+        shotCooldown: 1.05
+      };
+
+      if (hasPlatformConflict(candidate.x, candidate.y, candidate.w, candidate.h, 80, 36)) {
+        ufoTimer = 2.8;
+        return;
+      }
+
+      ufos.push(candidate);
+    }
+
+    function triggerKamehamehaFinisher() {
+      const originX = skater.x + skater.w + 2;
+      const originY = skater.y - 22;
+      const inAir = !isStandingOnAnySurface();
+      const targetX = canvas.width + 40;
+      const targetY = inAir ? GROUND_Y - 14 : originY;
+      const beamH = 34;
+
+      kamehamehaBeam = {
+        x: originX,
+        y: originY - beamH * 0.5,
+        w: Math.max(40, targetX - originX),
+        h: beamH,
+        endX: targetX,
+        endY: targetY,
+        inAir,
+        life: 0.44,
+        maxLife: 0.44
+      };
+
+      screenFlashTimer = 0.14;
+      shakeTimer = 0.34;
+      sfx.kamehameha();
+
+      let totalCleared = 0;
+      let totalPts = 0;
+
+      for (let k = ufos.length - 1; k >= 0; k--) {
+        const uf = ufos[k];
+        totalCleared += 1;
+        totalPts += addScore(180);
+        addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 28, 1.5);
+        addPopup("KAMEHAMEHA OVNI!", uf.x + uf.w * 0.5, uf.y - 12, 1.15);
+        ufos.splice(k, 1);
+      }
+      ufoShots = [];
+
+      for (let j = obstacles.length - 1; j >= 0; j--) {
+        const ob = obstacles[j];
+        if (isBoxObstacle(ob)) continue;
+        const isPatrol = ob.type === "patrol";
+        totalCleared += 1;
+        totalPts += addScore(isPatrol ? 70 : 45);
+        addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrol ? 28 : 18, isPatrol ? 1.5 : 1.3);
+        addPopup(isPatrol ? "KAMEHAMEHA PUERCO!" : "ROSTIZADO!", ob.x + ob.w * 0.5, ob.y - 10, 1.0);
+        obstacles.splice(j, 1);
+      }
+
+      if (totalCleared > 0) {
+        bumpStreak(Math.min(4, totalCleared));
+      }
+      const mult = getMultiplier();
+      trickBanner = totalCleared > 0
+        ? `KAMEHAMEHA! x${mult} +${totalPts}`
+        : `KAMEHAMEHA! FIN DE TENDIDO`;
+      trickTimer = 1.25;
+      addPopup(
+        totalCleared > 0 ? `KAMEHAMEHA x${mult} +${totalPts}` : "KAMEHAMEHA!",
+        skater.x + 95,
+        skater.y - 54,
+        1.15
+      );
+      updateHud();
+    }
+
+    function createLightningBoltPath(startX, startY, endX, endY, segments = 7, jitterX = 24) {
+      const pts = [{ x: startX, y: startY }];
+      for (let i = 1; i < segments; i++) {
+        const t = i / segments;
+        const bx = startX + (endX - startX) * t;
+        const by = startY + (endY - startY) * t;
+        const jx = (Math.random() - 0.5) * 2 * jitterX;
+        pts.push({ x: bx + jx, y: by });
+      }
+      pts.push({ x: endX, y: endY });
+      return pts;
+    }
+
+    function triggerLightningStormFinisher() {
+      screenFlashTimer = 0.22;
+      shakeTimer = 0.36;
+      sfx.lightningStorm();
+
+      const targets = [];
+      ufos.forEach((uf, idx) => {
+        targets.push({
+          kind: "ufo",
+          index: idx,
+          x: uf.x + uf.w * 0.5,
+          y: uf.y + uf.h * 0.5,
+          isPatrol: false
+        });
+      });
+      obstacles.forEach((ob, idx) => {
+        if (isBoxObstacle(ob)) return;
+        targets.push({
+          kind: "obstacle",
+          index: idx,
+          x: ob.x + ob.w * 0.5,
+          y: ob.y + ob.h * 0.5,
+          isPatrol: ob.type === "patrol"
+        });
+      });
+
+      lightningBolts = [];
+      if (targets.length === 0) {
+        for (let b = 0; b < 4; b++) {
+          const tx = 240 + b * 175 + (Math.random() - 0.5) * 40;
+          const ty = GROUND_Y - 12;
+          lightningBolts.push({
+            pts: createLightningBoltPath(tx + (Math.random() - 0.5) * 60, 0, tx, ty, 7, 22),
+            delay: b * 0.05,
+            life: 0.32,
+            maxLife: 0.32
+          });
+          addParticles(tx, ty, 10, 1.1);
+        }
+        trickBanner = "TORMENTA ELÉCTRICA! FIN DE TENDIDO";
+        trickTimer = 1.2;
+        addPopup("TORMENTA ELÉCTRICA!", skater.x + 95, skater.y - 54, 1.1);
+        updateHud();
+        return;
+      }
+
+      let totalCleared = 0;
+      let totalPts = 0;
+      const removeUfos = new Set();
+      const removeObs = new Set();
+
+      targets.forEach((t, idx) => {
+        const topX = Math.max(40, Math.min(canvas.width - 40, t.x + (Math.random() - 0.5) * 70));
+        lightningBolts.push({
+          pts: createLightningBoltPath(topX, 0, t.x, t.y, 7, 24),
+          delay: Math.min(0.24, idx * 0.045),
+          life: 0.36,
+          maxLife: 0.36
+        });
+
+        totalCleared += 1;
+        if (t.kind === "ufo") {
+          removeUfos.add(t.index);
+          totalPts += addScore(175);
+          addParticles(t.x, t.y, 26, 1.45);
+          addPopup("RAYO OVNI!", t.x, t.y - 12, 1.1);
+        } else {
+          removeObs.add(t.index);
+          totalPts += addScore(t.isPatrol ? 65 : 42);
+          addParticles(t.x, t.y, t.isPatrol ? 26 : 16, t.isPatrol ? 1.45 : 1.25);
+          addPopup(t.isPatrol ? "ELECTROCUTADO!" : "ZAP!", t.x, t.y - 10, 0.95);
+        }
+      });
+
+      ufoShots = [];
+      for (let k = ufos.length - 1; k >= 0; k--) {
+        if (removeUfos.has(k)) ufos.splice(k, 1);
+      }
+      for (let j = obstacles.length - 1; j >= 0; j--) {
+        if (removeObs.has(j)) obstacles.splice(j, 1);
+      }
+
+      bumpStreak(Math.min(4, totalCleared));
+      const mult = getMultiplier();
+      trickBanner = `TORMENTA ELÉCTRICA! x${mult} +${totalPts}`;
+      trickTimer = 1.25;
+      addPopup(`TORMENTA x${mult} +${totalPts}`, skater.x + 95, skater.y - 54, 1.15);
+      updateHud();
+    }
+
+    function triggerShockwaveFinisher() {
+      const originX = skater.x + skater.w * 0.5;
+      const originY = GROUND_Y;
+      shockwaveBlast = {
+        x: originX,
+        y: originY,
+        radius: 26,
+        maxRadius: canvas.width - originX + 80,
+        life: 0.42,
+        maxLife: 0.42
+      };
+
+      screenFlashTimer = 0.12;
+      shakeTimer = 0.38;
+      sfx.shockwaveQuake();
+
+      let totalCleared = 0;
+      let totalPts = 0;
+
+      for (let k = ufos.length - 1; k >= 0; k--) {
+        const uf = ufos[k];
+        totalCleared += 1;
+        totalPts += addScore(165);
+        addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 24, 1.4);
+        addPopup("ONDA OVNI!", uf.x + uf.w * 0.5, uf.y - 12, 1.05);
+        ufos.splice(k, 1);
+      }
+      ufoShots = [];
+
+      for (let j = obstacles.length - 1; j >= 0; j--) {
+        const ob = obstacles[j];
+        if (isBoxObstacle(ob)) continue;
+        const isPatrol = ob.type === "patrol";
+        totalCleared += 1;
+        totalPts += addScore(isPatrol ? 60 : 40);
+        addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrol ? 26 : 16, isPatrol ? 1.4 : 1.25);
+        addPopup(isPatrol ? "DERRUMBADO!" : "SHOCKWAVE!", ob.x + ob.w * 0.5, ob.y - 10, 0.95);
+        obstacles.splice(j, 1);
+      }
+
+      if (totalCleared > 0) {
+        bumpStreak(Math.min(4, totalCleared));
+      }
+      const mult = getMultiplier();
+      trickBanner = totalCleared > 0
+        ? `ONDA EXPANSIVA! x${mult} +${totalPts}`
+        : `ONDA EXPANSIVA! FIN DE TENDIDO`;
+      trickTimer = 1.2;
+      addPopup(
+        totalCleared > 0 ? `SHOCKWAVE x${mult} +${totalPts}` : "SHOCKWAVE!",
+        skater.x + 95,
+        skater.y - 54,
+        1.1
+      );
+      updateHud();
+    }
+
+    function triggerFanBarrageFinisher() {
+      const ox = skater.x + skater.w + 2;
+      const oy = skater.y - 22;
+      const spreadAngles = [-0.24, -0.12, 0, 0.12, 0.24];
+      const fanSpeed = 840;
+
+      spreadAngles.forEach((ang) => {
+        shots.push({
+          x: ox,
+          y: oy - 3,
+          w: 15,
+          h: 6,
+          vx: Math.cos(ang) * fanSpeed,
+          vy: Math.sin(ang) * fanSpeed,
+          powered: true
+        });
+      });
+
+      shakeTimer = 0.22;
+      addParticles(ox, oy, 18, 1.2);
+      sfx.fanBarrage();
+      trickBanner = "RÁFAGA TENDIDA!";
+      trickTimer = 1.05;
+      addPopup("RÁFAGA TENDIDA!", skater.x + 85, skater.y - 48, 0.95);
+      updateHud();
+    }
+
+    function triggerMonkeySeboFinisher() {
+      const targetX = Math.min(canvas.width - 130, skater.x + 170);
+      const targetY = GROUND_Y - 14;
+      const puffs = [];
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * Math.PI * 2;
+        const dist = i === 0 ? 0 : 18 + (i % 3) * 12;
+        puffs.push({
+          dx: Math.cos(ang) * dist,
+          dy: Math.sin(ang) * dist * 0.65 - 4,
+          r: i === 0 ? 22 : 13 + (i % 3) * 4,
+          phase: i * 1.1
+        });
+      }
+      const flies = [];
+      for (let f = 0; f < 6; f++) {
+        flies.push({
+          baseX: targetX + (Math.random() - 0.5) * 64,
+          baseY: targetY - 12 + (Math.random() - 0.5) * 34,
+          phase: f * 1.4
+        });
+      }
+
+      monkeySeboEffect = {
+        x: targetX,
+        y: targetY,
+        puffs,
+        flies,
+        life: 0.72,
+        maxLife: 0.72
+      };
+
+      shakeTimer = 0.26;
+      sfx.monkeySebo();
+
+      let totalCleared = 0;
+      let totalPts = 0;
+
+      for (let k = ufos.length - 1; k >= 0; k--) {
+        const uf = ufos[k];
+        totalCleared += 1;
+        totalPts += addScore(170);
+        addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 24, 1.35);
+        addPopup("SEBO OVNI!", uf.x + uf.w * 0.5, uf.y - 12, 1.05);
+        ufos.splice(k, 1);
+      }
+      ufoShots = [];
+
+      for (let j = obstacles.length - 1; j >= 0; j--) {
+        const ob = obstacles[j];
+        if (isBoxObstacle(ob)) continue;
+        const isPatrol = ob.type === "patrol";
+        totalCleared += 1;
+        totalPts += addScore(isPatrol ? 65 : 42);
+        addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrol ? 24 : 16, isPatrol ? 1.3 : 1.25);
+        addPopup(isPatrol ? "RESBALÓN PUERCO!" : "SEBO!", ob.x + ob.w * 0.5, ob.y - 10, 0.95);
+        obstacles.splice(j, 1);
+      }
+
+      if (totalCleared > 0) {
+        bumpStreak(Math.min(4, totalCleared));
+      }
+      const mult = getMultiplier();
+      trickBanner = totalCleared > 0
+        ? `NUBE DE SEBO! x${mult} +${totalPts}`
+        : `NUBE DE SEBO! FIN DE TENDIDO`;
+      trickTimer = 1.2;
+      addPopup(
+        totalCleared > 0 ? `SEBO x${mult} +${totalPts}` : "NUBE DE SEBO!",
+        targetX,
+        targetY - 38,
+        1.1
+      );
+      updateHud();
+    }
+
+    function triggerTagBombFinisher() {
+      const bombX = Math.min(canvas.width - 140, skater.x + 185);
+      const bombY = GROUND_Y - 38;
+      const palette = ["#facc15", "#38bdf8", "#f43f5e", "#4ade80", "#fb923c", "#ffffff"];
+      const splatters = [];
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const dist = 16 + Math.random() * 54;
+        splatters.push({
+          dx: Math.cos(ang) * dist,
+          dy: Math.sin(ang) * dist * 0.72,
+          r: 4 + Math.random() * 9,
+          color: palette[i % palette.length]
+        });
+      }
+
+      tagBombEffect = {
+        x: bombX,
+        y: bombY,
+        word: "KINGCOPAS",
+        splatters,
+        life: 0.65,
+        maxLife: 0.65
+      };
+
+      screenFlashTimer = 0.12;
+      shakeTimer = 0.28;
+      sfx.tagBomb();
+
+      let totalCleared = 0;
+      let totalPts = 0;
+
+      for (let k = ufos.length - 1; k >= 0; k--) {
+        const uf = ufos[k];
+        totalCleared += 1;
+        totalPts += addScore(175);
+        addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 24, 1.4);
+        addPopup("BOMBA OVNI!", uf.x + uf.w * 0.5, uf.y - 12, 1.05);
+        ufos.splice(k, 1);
+      }
+      ufoShots = [];
+
+      for (let j = obstacles.length - 1; j >= 0; j--) {
+        const ob = obstacles[j];
+        if (isBoxObstacle(ob)) continue;
+        const isPatrol = ob.type === "patrol";
+        totalCleared += 1;
+        totalPts += addScore(isPatrol ? 68 : 44);
+        addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrol ? 24 : 16, isPatrol ? 1.35 : 1.25);
+        addPopup(isPatrol ? "BOMBA PUERCO!" : "TAGGEADO!", ob.x + ob.w * 0.5, ob.y - 10, 0.95);
+        obstacles.splice(j, 1);
+      }
+
+      if (totalCleared > 0) {
+        bumpStreak(Math.min(4, totalCleared));
+      }
+      const mult = getMultiplier();
+      trickBanner = totalCleared > 0
+        ? `BOMBA DE PINTURA! x${mult} +${totalPts}`
+        : `BOMBA DE PINTURA! FIN DE TENDIDO`;
+      trickTimer = 1.2;
+      addPopup(
+        totalCleared > 0 ? `TAG BOMB x${mult} +${totalPts}` : "KINGCOPAS BOMB!",
+        bombX,
+        bombY - 28,
+        1.1
+      );
+      updateHud();
+    }
+
+    function triggerTendidoFinisher() {
+      const finishers = [
+        triggerKamehamehaFinisher,
+        triggerLightningStormFinisher,
+        triggerShockwaveFinisher,
+        triggerFanBarrageFinisher,
+        triggerMonkeySeboFinisher,
+        triggerTagBombFinisher
+      ];
+      let idx = Math.floor(Math.random() * finishers.length);
+      if (finishers.length > 1 && idx === lastTendidoFinisherIdx) {
+        idx = (idx + 1 + Math.floor(Math.random() * (finishers.length - 1))) % finishers.length;
+      }
+      lastTendidoFinisherIdx = idx;
+      finishers[idx]();
+    }
+
+    function resetWorld() {
+      lives = MAX_LIVES;
+      coinPointsForLife = 0;
+      invulnTimer = 0;
+      gameOverLockTimer = 0;
+      runSignatureTimer = RUN_SIGNATURE_DURATION;
+      playClock = 0;
+      score = 0;
+      streak = 0;
+      lastSpot = 1;
+      overdriveAnnounced = false;
+      speed = BASE_SPEED;
+      slideBrakeBoost = 0;
+      slideCooldownTimer = 0;
+      autoSlideCooldown = 2.6;
+      groundOffset = 0;
+      spawnTimer = 0.68;
+      platformSpawnTimer = 1.85;
+      trampolineSpawnTimer = 6.5;
+      rampSpawnTimer = 3.8;
+      bonusTimer = 2.0;
+      plantSpawnTimer = 4.6;
+      chelitaSpawnTimer = 5.6;
+      porroSpawnTimer = 4.8;
+      extraLifeTimer = 11.0;
+      ufoTimer = 9.5;
+      choloPowerTimer = 0;
+      lastTendidoFinisherIdx = -1;
+      lifeStarTimer = 0;
+      kneeAbsorbTimer = 0;
+      skateFlameTimer = 0;
+      kamehamehaBeam = null;
+      lightningBolts = [];
+      shockwaveBlast = null;
+      monkeySeboEffect = null;
+      tagBombEffect = null;
+      screenFlashTimer = 0;
+      releaseDuckPointer();
+      shakeTimer = 0;
+      trickBanner = "";
+      trickTimer = 0;
+      patternQueue = [];
+      lastObstacleKind = "";
+      runRecorded = false;
+      hudSyncAcc = 0;
+
+      skater.x = 92;
+      skater.y = GROUND_Y;
+      skater.vy = 0;
+      skater.jumpsLeft = 2;
+      skater.flipAngle = 0;
+      skater.trickType = "none";
+      skater.trickSpinSpeed = 16;
+      skater.trickTurns = 1;
+      skater.trickTilt = 0;
+      skater.powerslideTimer = 0;
+      skater.powerslideDir = -1;
+      skater.elevatedSourceY = GROUND_Y;
+      skater.wasElevatedInAir = false;
+      skater.shootCooldown = 0;
+      skater.grindingRail = false;
+      skater.grindScoreAcc = 0;
+
+      platforms = [];
+      trampolines = [];
+      boosters = [];
+      ramps = [];
+      obstacles = [];
+      shots = [];
+      ufoShots = [];
+      ufos = [];
+      extraLifeItems = [];
+      bonuses = [];
+      plantItems = [];
+      chelitaItems = [];
+      porroItems = [];
+      particles = [];
+      popups = [];
+      passedObstacleIds.clear();
+    }
+
+    function prepareRun() {
+      stopBgmLoop();
+      resetWorld();
+      state = "countdown";
+      cdStage = 0;
+      cdTimer = 0.55;
+      ensureAudio();
+      sfx.startFanfare();
+      updateHud(true);
+    }
+
+    function togglePause() {
+      if (state === "playing") {
+        state = "paused";
+        releaseDuckPointer();
+        updateHud();
+      } else if (state === "paused") {
+        state = "playing";
+        lastTime = performance.now();
+        ensureAudio();
+        startBgmLoop(getDesiredBgmMode());
+        updateHud();
+      }
+    }
+
+    function isStandingOnAnySurface() {
+      if (skater.vy !== 0) return false;
+      if (skater.y >= GROUND_Y - 0.5) return true;
+
+      const footLeft = skater.x + 6;
+      const footRight = skater.x + skater.w - 6;
+
+      for (let i = 0; i < platforms.length; i++) {
+        const pl = platforms[i];
+        if (footRight >= pl.x && footLeft <= pl.x + pl.w && Math.abs(skater.y - pl.y) <= 2.5) {
+          return true;
+        }
+      }
+
+      if (!ducking) {
+        for (let i = 0; i < obstacles.length; i++) {
+          const ob = obstacles[i];
+          if ((ob.type === "rail" || ob.type === "box" || ob.type === "overhead") &&
+              footRight >= ob.x + 2 && footLeft <= ob.x + ob.w - 2 &&
+              Math.abs(skater.y - ob.y) <= 3.0) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function isOverAnyElevatedSurface() {
+      const footLeft = skater.x + 6;
+      const footRight = skater.x + skater.w - 6;
+
+      for (let i = 0; i < platforms.length; i++) {
+        const pl = platforms[i];
+        if (footRight >= pl.x && footLeft <= pl.x + pl.w && skater.y <= pl.y + 4) {
+          return true;
+        }
+      }
+
+      for (let i = 0; i < obstacles.length; i++) {
+        const ob = obstacles[i];
+        if ((ob.type === "rail" || ob.type === "box" || ob.type === "overhead") &&
+            footRight >= ob.x + 2 && footLeft <= ob.x + ob.w - 2 &&
+            skater.y <= ob.y + 4) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function findSupportingSurface(prevY, nextY) {
+      const footLeft = skater.x + 6;
+      const footRight = skater.x + skater.w - 6;
+      let bestY = null;
+
+      if (prevY <= GROUND_Y + 2 && nextY >= GROUND_Y) {
+        bestY = GROUND_Y;
+      }
+
+      for (let i = 0; i < platforms.length; i++) {
+        const pl = platforms[i];
+        if (footRight >= pl.x && footLeft <= pl.x + pl.w) {
+          if (prevY <= pl.y + 7 && nextY >= pl.y) {
+            if (bestY === null || pl.y < bestY) bestY = pl.y;
+          }
+        }
+      }
+
+      if (!ducking) {
+        for (let i = 0; i < obstacles.length; i++) {
+          const ob = obstacles[i];
+          if (ob.type === "rail" || ob.type === "box" || ob.type === "overhead") {
+            if (footRight >= ob.x + 2 && footLeft <= ob.x + ob.w - 2) {
+              if (prevY <= ob.y + 8 && nextY >= ob.y) {
+                if (bestY === null || ob.y < bestY) bestY = ob.y;
+              }
+            }
+          }
+        }
+      }
+
+      return bestY;
+    }
+
+    function isRidingOverheadBlock(ob) {
+      if (!ob || ob.type !== "overhead" || ducking) return false;
+      const footLeft = skater.x + 6;
+      const footRight = skater.x + skater.w - 6;
+      const horizOverlap = footRight >= ob.x + 2 && footLeft <= ob.x + ob.w - 2;
+      return horizOverlap && Math.abs(skater.y - ob.y) <= 3.5 && skater.vy >= -50;
+    }
+
+    function ollieOrFlip() {
+      ensureAudio();
+      if (state === "idle") {
+        prepareRun();
+        return;
+      }
+      if (state === "paused" || state === "countdown" || state === "gameover") return;
+
+      const onSurface = isStandingOnAnySurface();
+      if (onSurface) {
+        const launchedFromSurface = skater.y < GROUND_Y - 1;
+        skater.vy = OLLIE_VEL;
+        skater.jumpsLeft = 1;
+        skater.flipAngle = 0;
+        skater.trickType = launchedFromSurface ? "launch" : "none";
+        skater.trickTilt = launchedFromSurface ? -0.1 : 0;
+        skater.powerslideTimer = 0;
+        skater.grindingRail = false;
+        if (launchedFromSurface) {
+          skater.elevatedSourceY = Math.min(skater.elevatedSourceY, skater.y);
+          skater.wasElevatedInAir = true;
+          addParticles(skater.x + skater.w * 0.5, skater.y, 12, 1.05);
+          const sPts = addScore(12);
+          addPopup(`POP! +${sPts}`, skater.x + skater.w * 0.5, skater.y - 26, 0.68);
+          sfx.surfaceLaunch();
+          updateHud();
+        } else {
+          skater.elevatedSourceY = GROUND_Y;
+          skater.wasElevatedInAir = false;
+          addParticles(skater.x + skater.w * 0.5, skater.y, 8, 0.8);
+          sfx.ollie();
+        }
+      } else if (skater.jumpsLeft > 0) {
+        const chosen = AIR_TRICK_CATALOG[Math.floor(Math.random() * AIR_TRICK_CATALOG.length)];
+        skater.vy = TRICK_VEL;
+        skater.jumpsLeft = 0;
+        skater.flipAngle = 0.25;
+        skater.trickType = chosen.mode;
+        skater.trickSpinSpeed = chosen.spinSpeed;
+        skater.trickTurns = chosen.turns;
+        skater.trickTilt = chosen.tilt;
+        skater.powerslideTimer = 0;
+        addParticles(skater.x + skater.w * 0.5, skater.y, 12, 1.05);
+        awardTrick(chosen.name, chosen.pts);
+      }
+    }
+
+    function shoot() {
+      ensureAudio();
+      if (state !== "playing") return;
+      if (skater.shootCooldown > 0) return;
+
+      const powered = choloPowerTimer > 0;
+      skater.shootCooldown = powered ? 0.14 : SHOOT_COOLDOWN_NORMAL;
+      const originX = skater.x + skater.w + 2;
+      const originY = skater.y - 22;
+
+      shots.push({
+        x: originX,
+        y: originY - 2,
+        w: powered ? 16 : 12,
+        h: powered ? 6 : 4,
+        vx: SHOT_SPEED,
+        vy: 0,
+        powered
+      });
+      sfx.shoot();
+    }
+
+    function hasPlatformConflict(x, y, w, h, padX = 56, padY = 24) {
+      for (let i = 0; i < platforms.length; i++) {
+        const pl = platforms[i];
+        const overlapX = x - padX < pl.x + pl.w && x + w + padX > pl.x;
+        const overlapY = y - padY < pl.y + pl.h && y + h + padY > pl.y;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
+    function hasTrampolineConflict(x, y, w, h, padX = 68, padY = 26) {
+      for (let i = 0; i < trampolines.length; i++) {
+        const tr = trampolines[i];
+        const overlapX = x - padX < tr.x + tr.w && x + w + padX > tr.x;
+        const overlapY = y - padY < tr.y + tr.h && y + h + padY > tr.y;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
+    function hasBoosterConflict(x, y, w, h, padX = 60, padY = 24) {
+      for (let i = 0; i < boosters.length; i++) {
+        const bo = boosters[i];
+        const overlapX = x - padX < bo.x + bo.w && x + w + padX > bo.x;
+        const overlapY = y - padY < bo.y + bo.h && y + h + padY > bo.y;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
+    function hasRampConflict(x, y, w, h, padX = 76, padY = 26) {
+      for (let i = 0; i < ramps.length; i++) {
+        const rm = ramps[i];
+        const overlapX = x - padX < rm.x + rm.w && x + w + padX > rm.x;
+        const overlapY = y - padY < rm.y + rm.h && y + h + padY > rm.y;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
+    function hasObstacleConflict(x, y, w, h, padX = 64, padY = 20) {
+      for (let i = 0; i < obstacles.length; i++) {
+        const ob = obstacles[i];
+        const overlapX = x - padX < ob.x + ob.w && x + w + padX > ob.x;
+        const overlapY = y - padY < ob.y + ob.h && y + h + padY > ob.y;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
+    function canPlaceCoinsAt(x, y, w, h, padX = 34, padY = 18) {
+      if (hasPlatformConflict(x, y, w, h, padX, padY)) return false;
+      if (hasTrampolineConflict(x, y, w, h, padX, padY)) return false;
+      if (hasBoosterConflict(x, y, w, h, padX, padY)) return false;
+      if (hasRampConflict(x, y, w, h, padX, padY)) return false;
+      if (hasObstacleConflict(x, y, w, h, padX, padY)) return false;
+      return true;
+    }
+
+    function spawnAerialPlatforms() {
+      const startX = canvas.width + 32;
+      const count = Math.random() < 0.52 ? 2 : 1;
+      const gapX = 108;
+
+      for (let i = 0; i < count; i++) {
+        const w = 78 + Math.floor(Math.random() * 34);
+        const h = 10;
+        const stepOffset = i === 0 ? 0 : (Math.random() < 0.5 ? -22 : 18);
+        const rawY = GROUND_Y - (56 + Math.floor(Math.random() * 30)) + stepOffset;
+        const y = Math.max(146, Math.min(GROUND_Y - 46, rawY));
+        const x = startX + i * (w + gapX);
+
+        if (!hasPlatformConflict(x, y, w, h, 76, 30) && !hasObstacleConflict(x, y, w, h, 68, 26) && !hasTrampolineConflict(x, y, w, h, 76, 26) && !hasRampConflict(x, y, w, h, 76, 26)) {
+          platforms.push({ x, y, w, h });
+        }
+      }
+    }
+
+    function spawnTrampoline() {
+      const w = 40;
+      const h = 11;
+      const x = canvas.width + 32;
+      const y = GROUND_Y - h;
+
+      if (
+        hasObstacleConflict(x, y, w, h, 74, 28) ||
+        hasPlatformConflict(x, y, w, h, 74, 28) ||
+        hasTrampolineConflict(x, y, w, h, 125, 26) ||
+        hasBoosterConflict(x, y, w, h, 90, 26) ||
+        hasRampConflict(x, y, w, h, 110, 26)
+      ) {
+        trampolineSpawnTimer = 2.0;
+        return;
+      }
+
+      trampolines.push({
+        x,
+        y,
+        w,
+        h,
+        triggered: false,
+        bounceTimer: 0
+      });
+      trampolineSpawnTimer = 6.8 + Math.random() * 3.5;
+    }
+
+    function spawnRamp() {
+      const tierRoll = Math.random();
+      let tier = "medium";
+      let w = 64;
+      let h = 36;
+      let launchVel = -750;
+      let needsBooster = false;
+
+      if (tierRoll < 0.22) {
+        tier = "mini";
+        w = 40;
+        h = 16;
+        launchVel = -540;
+      } else if (tierRoll < 0.45) {
+        tier = "small";
+        w = 52;
+        h = 26;
+        launchVel = -645;
+      } else if (tierRoll < 0.68) {
+        tier = "medium";
+        w = 66;
+        h = 40;
+        launchVel = -775;
+      } else if (tierRoll < 0.86) {
+        tier = "tall";
+        w = 82;
+        h = 58;
+        launchVel = -920;
+        needsBooster = true;
+      } else {
+        tier = "mega";
+        w = 96;
+        h = 72;
+        launchVel = -1035;
+        needsBooster = true;
+      }
+
+      const boosterW = 32;
+      const boosterH = 9;
+      const boosterGap = 14;
+      const boosterX = canvas.width + 34;
+      const rampX = needsBooster ? boosterX + boosterW + boosterGap : canvas.width + 34;
+      const rampY = GROUND_Y - h;
+      const spanStartX = needsBooster ? boosterX : rampX;
+      const spanEndX = rampX + w;
+      const spanW = spanEndX - spanStartX;
+
+      if (
+        hasObstacleConflict(spanStartX, GROUND_Y - h - 10, spanW, h + 12, 72, 28) ||
+        hasPlatformConflict(spanStartX, GROUND_Y - h - 10, spanW, h + 12, 72, 28) ||
+        hasTrampolineConflict(spanStartX, GROUND_Y - h - 10, spanW, h + 12, 105, 26) ||
+        hasBoosterConflict(spanStartX, GROUND_Y - h - 10, spanW, h + 12, 85, 26) ||
+        hasRampConflict(spanStartX, GROUND_Y - h - 10, spanW, h + 12, 118, 26)
+      ) {
+        rampSpawnTimer = 1.6;
+        return;
+      }
+
+      if (needsBooster) {
+        boosters.push({
+          x: boosterX,
+          y: GROUND_Y - boosterH,
+          w: boosterW,
+          h: boosterH,
+          triggered: false,
+          pulseTimer: 0
+        });
+      }
+
+      ramps.push({
+        x: rampX,
+        y: rampY,
+        w,
+        h,
+        tier,
+        launchVel,
+        launched: false
+      });
+      rampSpawnTimer = 3.6 + Math.random() * 2.5;
+    }
+
+    function makeObstacle(kind, spawnX) {
+      const id = obstacleUid++;
+      if (kind === "patrol") {
+        return {
+          id,
+          type: "patrol",
+          x: spawnX,
+          y: GROUND_Y - 26,
+          w: 84,
+          h: 26,
+          extraSpeed: 50,
+          destructible: true,
+          hp: 2,
+          hitFlash: 0
+        };
+      }
+      if (kind === "ghost") {
+        const baseY = GROUND_Y - (30 + Math.floor(Math.random() * 32));
+        return {
+          id,
+          type: "ghost",
+          x: spawnX,
+          baseY,
+          y: baseY,
+          w: 28,
+          h: 30,
+          phase: Math.random() * Math.PI * 2,
+          extraSpeed: 26,
+          destructible: true,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "drone") {
+        const y = GROUND_Y - (62 + Math.floor(Math.random() * 24));
+        return {
+          id,
+          type: "drone",
+          x: spawnX,
+          y,
+          w: 32,
+          h: 16,
+          extraSpeed: 22,
+          destructible: true,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "overhead") {
+        const sizeChoices = [88, 104, 120];
+        const heightOffsets = [44, 62, 82, 104];
+        const size = sizeChoices[Math.floor(Math.random() * sizeChoices.length)];
+        const hOff = heightOffsets[Math.floor(Math.random() * heightOffsets.length)];
+        const y = GROUND_Y - hOff;
+        const hasTopRamp = Math.random() < 0.45;
+        return {
+          id,
+          type: "overhead",
+          x: spawnX,
+          y,
+          w: size,
+          h: size,
+          hasTopRamp,
+          topRampLaunched: false,
+          extraSpeed: 0,
+          destructible: false,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "barricade") {
+        const w = 48;
+        const h = 24;
+        return {
+          id,
+          type: "barricade",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 0,
+          destructible: true,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "manhole") {
+        const w = 44;
+        const h = 8;
+        return {
+          id,
+          type: "manhole",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 0,
+          destructible: false,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "trashcan") {
+        const w = 26;
+        const h = 32;
+        return {
+          id,
+          type: "trashcan",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 8,
+          destructible: true,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "tape") {
+        const w = 54;
+        const h = 20;
+        return {
+          id,
+          type: "tape",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 0,
+          destructible: true,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "box") {
+        const w = 44 + Math.floor(Math.random() * 20);
+        const h = 24;
+        return {
+          id,
+          type: "box",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 0,
+          destructible: false,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "rail") {
+        const w = 68 + Math.floor(Math.random() * 26);
+        const h = 24;
+        return {
+          id,
+          type: "rail",
+          x: spawnX,
+          y: GROUND_Y - h,
+          w,
+          h,
+          extraSpeed: 0,
+          destructible: false,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      if (kind === "hydrant") {
+        return {
+          id,
+          type: "hydrant",
+          x: spawnX,
+          y: GROUND_Y - 26,
+          w: 22,
+          h: 26,
+          extraSpeed: 0,
+          destructible: false,
+          hp: 1,
+          hitFlash: 0
+        };
+      }
+      const count = 1 + (Math.random() < 0.65 ? 1 : 0);
+      return {
+        id,
+        type: "cones",
+        x: spawnX,
+        y: GROUND_Y - 20,
+        w: count * 18,
+        h: 20,
+        extraSpeed: 0,
+        destructible: false,
+        hp: 1,
+        hitFlash: 0
+      };
+    }
+
+    function pickNextObstacleKind() {
+      const od = isOverdrivePhase();
+      const pool = od ? OVERDRIVE_OBSTACLE_POOL : OBSTACLE_POOL;
+
+      if (patternQueue.length > 0) {
+        return patternQueue.shift();
+      }
+
+      const roll = Math.random();
+      if (od) {
+        if (roll < 0.34) {
+          patternQueue.push("ghost", "drone", "cones");
+          return "patrol";
+        }
+        if (roll < 0.62) {
+          patternQueue.push("tape", "overhead", "barricade");
+          return "drone";
+        }
+        if (roll < 0.86) {
+          patternQueue.push("trashcan", "overhead", "hydrant");
+          return "ghost";
+        }
+      } else {
+        if (roll < 0.24) {
+          patternQueue.push("rail", "cones");
+          return "box";
+        }
+        if (roll < 0.42) {
+          patternQueue.push("cones", "hydrant");
+          return "drone";
+        }
+        if (roll < 0.58) {
+          patternQueue.push("overhead", "trashcan");
+          return "barricade";
+        }
+        if (roll < 0.74) {
+          patternQueue.push("hydrant", "overhead");
+          return "tape";
+        }
+        if (roll < 0.88) {
+          patternQueue.push("manhole", "cones");
+          return "trashcan";
+        }
+      }
+
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (candidate === lastObstacleKind) {
+        candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+      }
+      return candidate;
+    }
+
+    function spawnObstacle() {
+      const kind = pickNextObstacleKind();
+      const distJitter = Math.floor(Math.random() * 72);
+      const spawnX = canvas.width + 20 + distJitter;
+      const candidate = makeObstacle(kind, spawnX);
+
+      if (hasObstacleConflict(candidate.x, candidate.y, candidate.w, candidate.h, 58, 20) ||
+          hasPlatformConflict(candidate.x, candidate.y, candidate.w, candidate.h, 62, 24) ||
+          hasTrampolineConflict(candidate.x, candidate.y, candidate.w, candidate.h, 70, 22) ||
+          hasBoosterConflict(candidate.x, candidate.y, candidate.w, candidate.h, 70, 22) ||
+          hasRampConflict(candidate.x, candidate.y, candidate.w, candidate.h, 72, 22)) {
+        patternQueue.unshift(kind);
+        spawnTimer = 0.16;
+        return;
+      }
+
+      obstacles.push(candidate);
+      lastObstacleKind = kind;
+
+      const od = isOverdrivePhase();
+      const spot = getSpot();
+      const baseGap = od ? 0.58 : Math.max(0.68, 1.02 - Math.min(0.28, (spot - 1) * 0.04));
+      const jitter = od ? 0.24 : 0.4;
+      spawnTimer = baseGap + Math.random() * jitter;
+    }
+
+    function spawnBonus() {
+      const minSpacingX = 115;
+      const tooCloseToExisting = bonuses.some((b) => b.x > canvas.width - minSpacingX);
+      if (tooCloseToExisting) {
+        bonusTimer = 0.9 + Math.random() * 0.7;
+        return;
+      }
+
+      const r = 8.5;
+      const roll = Math.random();
+      const startX = canvas.width + 26;
+
+      if (roll < 0.54) {
+        const count = 3 + Math.floor(Math.random() * 3);
+        const step = 24;
+        const span = (count - 1) * step;
+        const groundCoinY = GROUND_Y - 13;
+
+        if (canPlaceCoinsAt(startX - r, groundCoinY - r, span + r * 2, r * 2, 34, 18)) {
+          for (let i = 0; i < count; i++) {
+            bonuses.push({
+              x: startX + i * step,
+              y: groundCoinY,
+              r,
+              superCoin: i === count - 1 && Math.random() < 0.28,
+              spin: i * 0.35
+            });
+          }
+          bonusTimer = 2.0 + Math.random() * 1.4;
+          return;
+        }
+      } else if (roll < 0.82) {
+        const count = 2 + Math.floor(Math.random() * 2);
+        const stepY = 20;
+        const bottomY = GROUND_Y - 13;
+        const topY = bottomY - (count - 1) * stepY;
+
+        if (canPlaceCoinsAt(startX - r, topY - r, r * 2, (count - 1) * stepY + r * 2, 34, 18)) {
+          for (let i = 0; i < count; i++) {
+            bonuses.push({
+              x: startX,
+              y: bottomY - i * stepY,
+              r,
+              superCoin: false,
+              spin: i * 0.45
+            });
+          }
+          bonusTimer = 2.1 + Math.random() * 1.4;
+          return;
+        }
+      }
+
+      const soloSuperX = canvas.width + 32;
+      const soloSuperY = GROUND_Y - (108 + Math.floor(Math.random() * 22));
+      if (canPlaceCoinsAt(soloSuperX - 12, soloSuperY - 12, 24, 24, 38, 20)) {
+        bonuses.push({
+          x: soloSuperX,
+          y: soloSuperY,
+          r: 10.5,
+          superCoin: Math.random() < 0.48,
+          spin: 0.4
+        });
+      }
+
+      bonusTimer = 2.0 + Math.random() * 1.4;
+    }
+
+    function spawnPlant() {
+      const yPos = GROUND_Y - (56 + Math.floor(Math.random() * 58));
+      plantItems.push({
+        x: canvas.width + 26,
+        baseY: yPos,
+        y: yPos,
+        w: 38,
+        h: 38,
+        pts: 85,
+        bob: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnChelita() {
+      if (hasActivePower()) return;
+      const yPos = GROUND_Y - (36 + Math.floor(Math.random() * 58));
+      chelitaItems.push({
+        x: canvas.width + 24,
+        baseY: yPos,
+        y: yPos,
+        w: 16,
+        h: 24,
+        bob: Math.random() * Math.PI * 2
+      });
+    }
+
+    function overlap(a, b, pad = 4) {
+      return (
+        a.x + pad < b.x + b.w - pad &&
+        a.x + a.w - pad > b.x + pad &&
+        a.y + pad < b.y + b.h - pad &&
+        a.y + a.h - pad > b.y + pad
+      );
+    }
+
+    function handlePlayerDamage(hitX, hitY, curH) {
+      if (choloPowerTimer > 0) return false;
+      if (invulnTimer > 0) return false;
+
+      lives -= 1;
+      resetStreak();
+      patternQueue = [];
+      addParticles(hitX, hitY, 16, 1.2);
+
+      if (lives > 0) {
+        invulnTimer = INVULN_TIME;
+        shakeTimer = 0.2;
+        trickBanner = `TRUCHA CARNALITO! (${lives} ${lives === 1 ? "VIDA" : "VIDAS"})`;
+        trickTimer = 1.05;
+        sfx.lifeLost();
+        updateHud();
+        return true;
+      }
+
+      choloPowerTimer = 0;
+      lifeStarTimer = 0;
+      slideBrakeBoost = 0;
+      slideCooldownTimer = 0;
+      skateFlameTimer = 0;
+      kamehamehaBeam = null;
+      lightningBolts = [];
+      shockwaveBlast = null;
+      monkeySeboEffect = null;
+      tagBombEffect = null;
+      screenFlashTimer = 0;
+      releaseDuckPointer();
+      startBgmLoop("punk");
+      state = "gameover";
+      gameOverLockTimer = GAMEOVER_LOCK_TIME;
+      shakeTimer = 0.28;
+      addParticles(skater.x + skater.w * 0.5, skater.y - curH * 0.5, 22, 1.4);
+      sfx.mamasJingle();
+      if (!runRecorded) {
+        runRecorded = true;
+        saveRunRecord(score, getSpot());
+      }
+      updateHud();
+      return true;
+    }
+
+    function updateCountdown(dt) {
+      cdTimer -= dt;
+      if (cdTimer <= 0) {
+        cdStage++;
+        if (cdStage === 1) {
+          cdTimer = 0.62;
+          playTick(false);
+        } else if (cdStage === 2) {
+          cdTimer = 0.62;
+          playTick(false);
+        } else if (cdStage === 3) {
+          cdTimer = 0.62;
+          playTick(false);
+        } else if (cdStage === 4) {
+          cdTimer = 0.42;
+          playTick(true);
+        } else {
+          state = "playing";
+          startBgmLoop(getDesiredBgmMode());
+          updateHud();
+        }
+      }
+    }
+
+    function update(dt) {
+      if (state === "paused") return;
+
+      animClock += dt;
+      if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+      if (screenFlashTimer > 0) screenFlashTimer = Math.max(0, screenFlashTimer - dt);
+      if (gameOverLockTimer > 0) gameOverLockTimer = Math.max(0, gameOverLockTimer - dt);
+      if (runSignatureTimer > 0) runSignatureTimer = Math.max(0, runSignatureTimer - dt);
+      if (kneeAbsorbTimer > 0) kneeAbsorbTimer = Math.max(0, kneeAbsorbTimer - dt);
+      if (skateFlameTimer > 0) {
+        skateFlameTimer = Math.max(0, skateFlameTimer - dt);
+        if (state === "playing") {
+          spawnRearSkateFlame(skater.x - 16, skater.y - 4.5, 3);
+        }
+      }
+
+      if (monkeySeboEffect) {
+        monkeySeboEffect.x += speed * 0.35 * dt;
+        monkeySeboEffect.life -= dt;
+        if (monkeySeboEffect.life <= 0) {
+          monkeySeboEffect = null;
+        }
+      }
+
+      if (tagBombEffect) {
+        tagBombEffect.x += speed * 0.28 * dt;
+        tagBombEffect.life -= dt;
+        if (tagBombEffect.life <= 0) {
+          tagBombEffect = null;
+        }
+      }
+
+      if (shockwaveBlast) {
+        const prevR = shockwaveBlast.radius;
+        shockwaveBlast.life -= dt;
+        const progress = 1 - Math.max(0, shockwaveBlast.life / shockwaveBlast.maxLife);
+        shockwaveBlast.radius = 26 + (shockwaveBlast.maxRadius - 26) * progress;
+
+        if (shockwaveBlast.radius > prevR) {
+          for (let j = obstacles.length - 1; j >= 0; j--) {
+            const ob = obstacles[j];
+            if (isBoxObstacle(ob)) continue;
+            const dist = Math.hypot((ob.x + ob.w * 0.5) - shockwaveBlast.x, (ob.y + ob.h * 0.5) - shockwaveBlast.y);
+            if (dist <= shockwaveBlast.radius + 16) {
+              const pts = addScore(ob.type === "patrol" ? 45 : 25);
+              addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, 14, 1.2);
+              addPopup(`+${pts}`, ob.x + ob.w * 0.5, ob.y - 10, 0.75);
+              obstacles.splice(j, 1);
+            }
+          }
+        }
+        if (shockwaveBlast.life <= 0) {
+          shockwaveBlast = null;
+        }
+      }
+
+      for (let i = lightningBolts.length - 1; i >= 0; i--) {
+        const bolt = lightningBolts[i];
+        if (bolt.delay > 0) {
+          bolt.delay = Math.max(0, bolt.delay - dt);
+          continue;
+        }
+        bolt.life -= dt;
+        if (bolt.life <= 0) {
+          lightningBolts.splice(i, 1);
+        }
+      }
+
+      if (kamehamehaBeam) {
+        const ox = skater.x + skater.w + 2;
+        const oy = skater.y - 22;
+        kamehamehaBeam.x = ox;
+        kamehamehaBeam.y = oy - kamehamehaBeam.h * 0.5;
+        if (kamehamehaBeam.inAir) {
+          kamehamehaBeam.endX = canvas.width + 40;
+          kamehamehaBeam.endY = GROUND_Y - 14;
+        } else {
+          kamehamehaBeam.endX = canvas.width + 40;
+          kamehamehaBeam.endY = oy;
+        }
+        kamehamehaBeam.w = Math.max(40, kamehamehaBeam.endX - ox);
+        kamehamehaBeam.life -= dt;
+        if (kamehamehaBeam.life <= 0) {
+          kamehamehaBeam = null;
+        }
+      }
+      if (trickTimer > 0) {
+        trickTimer = Math.max(0, trickTimer - dt);
+        if (trickTimer === 0) trickBanner = "";
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y += pop.vy * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      if (state === "countdown") {
+        updateCountdown(dt);
+        return;
+      }
+
+      const spotNow = getSpot();
+      const spotBgBoost = 1 + Math.min(0.45, (spotNow - 1) * 0.05);
+      const bgFactor = state === "playing" ? speed * 0.14 * spotBgBoost : 18;
+      buildings.forEach((b) => {
+        b.x -= bgFactor * dt;
+        if (b.x + b.w < -20) {
+          b.x = canvas.width + 30 + Math.random() * 80;
+        }
+      });
+
+      lamps.forEach((lm) => {
+        lm.x -= (state === "playing" ? speed * 0.42 * spotBgBoost : 36) * dt;
+        if (lm.x < -40) lm.x = canvas.width + 120 + Math.random() * 140;
+      });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 600 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      if (state !== "playing") return;
+
+      playClock += dt;
+
+      if (invulnTimer > 0) {
+        invulnTimer = Math.max(0, invulnTimer - dt);
+      }
+
+      if (slideCooldownTimer > 0) {
+        slideCooldownTimer = Math.max(0, slideCooldownTimer - dt);
+      }
+
+      if (autoSlideCooldown > 0) {
+        autoSlideCooldown = Math.max(0, autoSlideCooldown - dt);
+      }
+
+      if (lifeStarTimer > 0) {
+        lifeStarTimer = Math.max(0, lifeStarTimer - dt);
+      }
+
+      if (choloPowerTimer > 0) {
+        choloPowerTimer = Math.max(0, choloPowerTimer - dt);
+        if (Math.random() < 0.45) {
+          addParticles(
+            skater.x + Math.random() * skater.w,
+            skater.y - Math.random() * skater.h,
+            1,
+            0.4
+          );
+        }
+        if (choloPowerTimer === 0) {
+          triggerTendidoFinisher();
+        }
+      }
+      startBgmLoop(getDesiredBgmMode());
+
+      const spot = getSpot();
+      if (spot > lastSpot) {
+        lastSpot = spot;
+        sfx.spotUp();
+      }
+
+      if (slideBrakeBoost > 0) {
+        slideBrakeBoost = Math.max(0, slideBrakeBoost - dt * 155);
+      }
+      const overdriveBoost = isOverdrivePhase() ? 24 : 0;
+      const floorSpeed = Math.max(255, BASE_SPEED * 0.72);
+      const turboBoost = choloPowerTimer > 0 ? 34 : lifeStarTimer > 0 ? 24 : 0;
+      const targetSpeed = Math.max(
+        floorSpeed,
+        Math.min(MAX_COMFORT_SPEED, BASE_SPEED + (spot - 1) * 19 + overdriveBoost) + turboBoost - slideBrakeBoost
+      );
+      speed += (targetSpeed - speed) * Math.min(1, dt * 4.5);
+      addScore(dt * (12 + (getMultiplier() - 1) * 3.5));
+
+      if (skater.shootCooldown > 0) {
+        skater.shootCooldown = Math.max(0, skater.shootCooldown - dt);
+      }
+      hudSyncAcc += dt;
+      if (hudSyncAcc >= 0.08) {
+        hudSyncAcc = 0;
+        updateHud();
+      }
+
+      groundOffset = (groundOffset + speed * dt) % 44;
+
+      for (let i = platforms.length - 1; i >= 0; i--) {
+        const pl = platforms[i];
+        pl.x -= speed * dt;
+        if (pl.x + pl.w < -60) {
+          platforms.splice(i, 1);
+        }
+      }
+
+      for (let i = trampolines.length - 1; i >= 0; i--) {
+        const tr = trampolines[i];
+        tr.x -= speed * dt;
+        if (tr.bounceTimer > 0) {
+          tr.bounceTimer = Math.max(0, tr.bounceTimer - dt);
+        }
+        if (tr.x + tr.w < -60) {
+          trampolines.splice(i, 1);
+        }
+      }
+
+      for (let i = boosters.length - 1; i >= 0; i--) {
+        const bo = boosters[i];
+        bo.x -= speed * dt;
+        if (bo.pulseTimer > 0) {
+          bo.pulseTimer = Math.max(0, bo.pulseTimer - dt);
+        }
+        const footLeft = skater.x + 5;
+        const footRight = skater.x + skater.w - 5;
+        if (!bo.triggered && footRight >= bo.x + 2 && footLeft <= bo.x + bo.w - 2 && skater.y >= GROUND_Y - 14) {
+          bo.triggered = true;
+          bo.pulseTimer = 0.28;
+          skateFlameTimer = 0.68;
+          skater.y = GROUND_Y - 2;
+          skater.vy = -890;
+          skater.jumpsLeft = 2;
+          skater.grindingRail = false;
+          skater.powerslideTimer = 0;
+          skater.elevatedSourceY = GROUND_Y - 76;
+          skater.wasElevatedInAir = true;
+          skater.trickType = "launch";
+          skater.trickTilt = -0.18;
+          spawnRearSkateFlame(skater.x - 14, skater.y - 4, 14);
+          addParticles(bo.x + bo.w * 0.5, GROUND_Y - 3, 14, 1.25);
+          const bPts = addScore(18);
+          addPopup(`FUEGO PROPULSOR! +${bPts}`, bo.x + bo.w * 0.5, GROUND_Y - 26, 0.78);
+          sfx.booster();
+          updateHud();
+        }
+        if (bo.x + bo.w < -60) {
+          boosters.splice(i, 1);
+        }
+      }
+
+      for (let i = ramps.length - 1; i >= 0; i--) {
+        const rm = ramps[i];
+        rm.x -= speed * dt;
+        if (!rm.launched) {
+          const footLeft = skater.x + 6;
+          const footRight = skater.x + skater.w - 6;
+          if (footRight >= rm.x + 4 && footLeft <= rm.x + rm.w - 2) {
+            const t = Math.max(0, Math.min(1, (footRight - rm.x) / rm.w));
+            const slopeY = GROUND_Y - t * rm.h;
+            if (skater.y >= slopeY - 12 && skater.y <= GROUND_Y + 4) {
+              if (t >= 0.68 || skater.y <= slopeY + 2) {
+                rm.launched = true;
+                skater.y = slopeY - 1;
+                skater.vy = rm.launchVel || -720;
+                skater.jumpsLeft = 2;
+                skater.grindingRail = false;
+                skater.powerslideTimer = 0;
+                skater.elevatedSourceY = Math.min(skater.elevatedSourceY, slopeY - 40);
+                skater.wasElevatedInAir = true;
+                skater.trickType = "launch";
+                skater.trickTilt = -0.16;
+                if (rm.tier === "tall" || rm.tier === "mega") {
+                  skateFlameTimer = Math.max(skateFlameTimer, 0.52);
+                  spawnRearSkateFlame(skater.x - 14, slopeY - 4, 10);
+                }
+                addParticles(rm.x + rm.w * 0.85, slopeY, 14, 1.2);
+                const rPts = addScore(rm.tier === "mega" ? 35 : rm.tier === "tall" ? 25 : 15);
+                const tierLabel = rm.tier === "mega" ? "MEGA RAMPA" : rm.tier === "tall" ? "RAMPA ALTA" : "RAMPA";
+                addPopup(`${tierLabel}! +${rPts}`, rm.x + rm.w * 0.5, slopeY - 24, 0.78);
+                sfx.surfaceLaunch();
+                updateHud();
+              } else if (skater.vy >= 0) {
+                skater.y = Math.min(skater.y, slopeY);
+              }
+            }
+          }
+        }
+        if (rm.x + rm.w < -80) {
+          ramps.splice(i, 1);
+        }
+      }
+
+      if (skater.powerslideTimer > 0) {
+        skater.powerslideTimer = Math.max(0, skater.powerslideTimer - dt);
+        if (Math.random() < 0.9) {
+          addParticles(skater.x + 6, skater.y - 2, 2, 1.05);
+        }
+      }
+
+      const standingBefore = isStandingOnAnySurface();
+      if (standingBefore && autoSlideCooldown <= 0 && skater.powerslideTimer <= 0 && !ducking && choloPowerTimer <= 0) {
+        autoSlideCooldown = AUTO_SLIDE_COOLDOWN * (0.85 + Math.random() * 0.45);
+        if (Math.random() < 0.34) {
+          triggerDynamicPowerslide(false, false);
+        }
+      }
+
+      if (standingBefore) {
+        if (skater.y >= GROUND_Y - 0.5) {
+          skater.elevatedSourceY = GROUND_Y;
+          skater.wasElevatedInAir = false;
+        } else if (skater.y < GROUND_Y - 12) {
+          skater.elevatedSourceY = skater.y;
+          skater.wasElevatedInAir = true;
+        }
+      } else if (isOverAnyElevatedSurface() && skater.y < GROUND_Y - 12) {
+        skater.elevatedSourceY = Math.min(skater.elevatedSourceY, skater.y);
+        skater.wasElevatedInAir = true;
+      }
+
+      const hadTrickInAir = !standingBefore && (skater.trickType === "flip" || skater.trickType === "shuvit" || skater.trickType === "combo" || skater.trickType === "vertical");
+      const prevY = skater.y;
+      const g = !standingBefore && ducking ? GRAVITY * 3.4 : GRAVITY;
+      skater.vy += g * dt;
+      const nextY = skater.y + skater.vy * dt;
+
+      if (skater.flipAngle > 0) {
+        const fullArc = Math.PI * 2 * (skater.trickTurns || 1);
+        skater.flipAngle += dt * Math.abs(skater.trickSpinSpeed || 16);
+        if (skater.flipAngle >= fullArc) {
+          skater.flipAngle = 0;
+          skater.trickType = "none";
+        }
+      }
+
+      let hitTrampoline = null;
+      if (skater.vy >= 0) {
+        const footLeft = skater.x + 5;
+        const footRight = skater.x + skater.w - 5;
+        for (let i = 0; i < trampolines.length; i++) {
+          const tr = trampolines[i];
+          if (!tr.triggered && footRight >= tr.x + 2 && footLeft <= tr.x + tr.w - 2) {
+            if (prevY <= tr.y + 10 && nextY >= tr.y) {
+              hitTrampoline = tr;
+              break;
+            }
+          }
+        }
+      }
+
+      let landedY = null;
+      if (!hitTrampoline && skater.vy >= 0) {
+        landedY = findSupportingSurface(prevY, nextY);
+      }
+
+      if (hitTrampoline) {
+        hitTrampoline.triggered = true;
+        hitTrampoline.bounceTimer = 0.24;
+        skater.y = hitTrampoline.y - 1;
+        skater.vy = TRAMPOLINE_VEL;
+        skater.jumpsLeft = 2;
+        skater.grindingRail = false;
+        skater.powerslideTimer = 0;
+        skater.elevatedSourceY = GROUND_Y - 96;
+        skater.wasElevatedInAir = true;
+        skater.trickType = "launch";
+        skater.trickTilt = -0.14;
+        addParticles(hitTrampoline.x + hitTrampoline.w * 0.5, hitTrampoline.y, 16, 1.25);
+        const bPts = addScore(25);
+        trickBanner = `TRAMPOLÍN! +${bPts}`;
+        trickTimer = 0.85;
+        addPopup(`BOING! +${bPts}`, hitTrampoline.x + hitTrampoline.w * 0.5, hitTrampoline.y - 24, 0.8);
+        sfx.trampoline();
+        updateHud();
+      } else if (landedY !== null) {
+        const elevatedDropHeight = GROUND_Y - skater.elevatedSourceY;
+        const droppedFromElevated =
+          !standingBefore &&
+          landedY >= GROUND_Y - 0.5 &&
+          skater.wasElevatedInAir &&
+          elevatedDropHeight >= 24;
+
+        skater.y = landedY;
+        skater.vy = 0;
+        skater.jumpsLeft = 2;
+        skater.flipAngle = 0;
+        skater.trickType = "none";
+        skater.trickTilt = 0;
+
+        if (landedY >= GROUND_Y - 0.5) {
+          skater.elevatedSourceY = GROUND_Y;
+          skater.wasElevatedInAir = false;
+        } else {
+          skater.elevatedSourceY = Math.min(skater.elevatedSourceY, landedY);
+          skater.wasElevatedInAir = true;
+        }
+
+        if (droppedFromElevated) {
+          kneeAbsorbTimer = 0.34;
+          const doDropSlide = Math.random() < 0.36;
+          if (doDropSlide && slideCooldownTimer <= 0) {
+            skater.powerslideTimer = 0.34;
+            skater.powerslideDir = Math.random() < 0.5 ? 1 : -1;
+            slideCooldownTimer = SLIDE_COOLDOWN_TIME;
+            addParticles(skater.x + 6, skater.y - 2, 14, 1.15);
+          } else {
+            addParticles(skater.x + skater.w * 0.45, skater.y - 2, 10, 0.85);
+          }
+          sfx.kneeAbsorb();
+          const kPts = addScore(12);
+          addPopup(`RODILLAS! +${kPts}`, skater.x + skater.w * 0.5, skater.y - 26, 0.72);
+          updateHud();
+        }
+
+        const onRail = !ducking && obstacles.some(
+          (ob) => ob.type === "rail" &&
+            Math.abs(landedY - ob.y) <= 3.0 &&
+            skater.x + skater.w - 6 >= ob.x + 2 &&
+            skater.x + 6 <= ob.x + ob.w - 2
+        );
+        const onOverheadDeck = !ducking && obstacles.some(
+          (ob) => (ob.type === "overhead" || ob.type === "box") &&
+            Math.abs(landedY - ob.y) <= 3.0 &&
+            skater.x + skater.w - 6 >= ob.x + 2 &&
+            skater.x + 6 <= ob.x + ob.w - 2
+        );
+        const onElevatedSurface = landedY < GROUND_Y - 1;
+        if (hadTrickInAir && (onRail || onOverheadDeck || onElevatedSurface)) {
+          addParticles(skater.x + skater.w * 0.5, skater.y, 14, 0.95);
+          const cleanPts = addScore(15);
+          const tag = onRail ? "RAIL CLEAN" : onOverheadDeck ? "PISTA CAJA" : "SPOT LAND";
+          addPopup(`${tag} +${cleanPts}`, skater.x + skater.w * 0.5, skater.y - 26, 0.7);
+          updateHud();
+        }
+        skater.grindingRail = onRail;
+        if (onRail) {
+          skater.grindScoreAcc += dt * 28;
+          if (Math.random() < 0.55) {
+            addParticles(skater.x + skater.w * 0.5, skater.y - 2, 1, 0.55);
+          }
+          if (skater.grindScoreAcc >= 10) {
+            const gPts = addScore(10);
+            skater.grindScoreAcc -= 10;
+            addPopup(`GRIND +${gPts}`, skater.x + skater.w * 0.5, skater.y - 28, 0.55);
+          }
+        } else {
+          skater.grindScoreAcc = 0;
+        }
+      } else {
+        skater.y = nextY;
+        skater.grindingRail = false;
+        skater.grindScoreAcc = 0;
+      }
+
+      platformSpawnTimer -= dt;
+      if (platformSpawnTimer <= 0) {
+        spawnAerialPlatforms();
+        platformSpawnTimer = 2.5 + Math.random() * 1.5;
+      }
+
+      trampolineSpawnTimer -= dt;
+      if (trampolineSpawnTimer <= 0) {
+        if (Math.random() < 0.78) {
+          spawnTrampoline();
+        } else {
+          trampolineSpawnTimer = 3.5 + Math.random() * 2.0;
+        }
+      }
+
+      rampSpawnTimer -= dt;
+      if (rampSpawnTimer <= 0) {
+        if (Math.random() < 0.85) {
+          spawnRamp();
+        } else {
+          rampSpawnTimer = 2.6 + Math.random() * 1.6;
+        }
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnObstacle();
+      }
+
+      bonusTimer -= dt;
+      if (bonusTimer <= 0) {
+        spawnBonus();
+      }
+
+      plantSpawnTimer -= dt;
+      if (plantSpawnTimer <= 0) {
+        spawnPlant();
+        plantSpawnTimer = 4.6 + Math.random() * 3.4;
+      }
+
+      porroSpawnTimer -= dt;
+      if (porroSpawnTimer <= 0) {
+        spawnPorro();
+      }
+
+      if (!hasActivePower()) {
+        chelitaSpawnTimer -= dt;
+        if (chelitaSpawnTimer <= 0) {
+          spawnChelita();
+          chelitaSpawnTimer = 6.5 + Math.random() * 3.8;
+        }
+      }
+
+      if (!hasActivePower() && lives < MAX_LIVES) {
+        extraLifeTimer -= dt;
+        if (extraLifeTimer <= 0) {
+          if (Math.random() < 0.48) {
+            spawnRareExtraLife();
+          }
+          extraLifeTimer = 11.5 + Math.random() * 4.0;
+        }
+      }
+
+      ufoTimer -= dt;
+      if (ufoTimer <= 0) {
+        if (Math.random() < 0.6) {
+          spawnRareUfo();
+        }
+        ufoTimer = 9.5 + Math.random() * 4.0;
+      }
+
+      const groundedNow = isStandingOnAnySurface();
+      const curH = (ducking || kneeAbsorbTimer > 0) && groundedNow ? skater.duckH : skater.h;
+      const pBox = {
+        x: skater.x,
+        y: skater.y - curH,
+        w: skater.w,
+        h: curH
+      };
+
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const s = shots[i];
+        s.x += s.vx * dt;
+        s.y += (s.vy || 0) * dt;
+        let hitSomething = false;
+
+        for (let k = ufos.length - 1; k >= 0; k--) {
+          const uf = ufos[k];
+          if (overlap(s, uf, 0)) {
+            hitSomething = true;
+            uf.hp -= 1;
+            uf.hitFlash = 0.14;
+            if (uf.hp <= 0) {
+              bumpStreak(2);
+              const pts = addScore(140);
+              const mult = getMultiplier();
+              addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 26, 1.45);
+              addPopup(`OVNI BAJADO! x${mult} +${pts}`, uf.x + uf.w * 0.5, uf.y - 10, 1.1);
+              trickBanner = `OVNI BAJADO! x${mult} +${pts}`;
+              trickTimer = 0.95;
+              shakeTimer = 0.22;
+              ufos.splice(k, 1);
+              sfx.explosion(1.2);
+              updateHud();
+            } else {
+              addParticles(s.x, uf.y + uf.h * 0.5, 8, 0.85);
+              sfx.armorHit();
+            }
+            break;
+          }
+        }
+
+        if (!hitSomething) {
+          for (let j = obstacles.length - 1; j >= 0; j--) {
+            const ob = obstacles[j];
+            if (overlap(s, ob, 0)) {
+              hitSomething = true;
+              if (isBoxObstacle(ob)) {
+                addParticles(s.x, s.y, 6, 0.55);
+                sfx.ricochet();
+              } else if (ob.destructible || s.powered) {
+                ob.hp = (ob.hp || 1) - 1;
+                ob.hitFlash = 0.14;
+                if (ob.hp <= 0) {
+                  const isPatrol = ob.type === "patrol";
+                  const basePts = isPatrol ? 40 : ob.type === "ghost" ? 30 : 25;
+                  bumpStreak(1);
+                  const pts = addScore(basePts);
+                  const mult = getMultiplier();
+                  addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrol ? 26 : 14, isPatrol ? 1.4 : 1.25);
+                  if (isPatrol) {
+                    addPopup(`FUCK PUERCO! x${mult} +${pts}`, ob.x + ob.w * 0.5, ob.y - 12, 1.15);
+                    shakeTimer = 0.2;
+                    sfx.explosion(1.0);
+                  } else if (ob.type === "trashcan") {
+                    addPopup(`BOTE FUERA! x${mult} +${pts}`, ob.x + ob.w * 0.5, ob.y - 10, 0.8);
+                    sfx.knockdown();
+                  } else {
+                    addPopup(`x${mult} +${pts}`, ob.x + ob.w * 0.5, ob.y - 10, 0.75);
+                    sfx.knockdown();
+                  }
+                  obstacles.splice(j, 1);
+                  updateHud();
+                } else {
+                  addParticles(s.x, ob.y + ob.h * 0.5, 9, 0.9);
+                  sfx.armorHit();
+                }
+              } else {
+                addParticles(s.x, s.y, 6, 0.55);
+                sfx.ricochet();
+              }
+              break;
+            }
+          }
+        }
+
+        if (hitSomething || s.x > canvas.width + 30 || s.y < -20 || s.y > GROUND_Y + 12) {
+          shots.splice(i, 1);
+        }
+      }
+
+      for (let i = ufos.length - 1; i >= 0; i--) {
+        const uf = ufos[i];
+        uf.bob += dt * 4.5;
+        if (uf.hitFlash > 0) uf.hitFlash = Math.max(0, uf.hitFlash - dt);
+
+        if (uf.x > canvas.width - 175) {
+          uf.x -= speed * 0.9 * dt;
+        } else {
+          uf.x += Math.sin(uf.bob) * 42 * dt;
+        }
+        uf.y = uf.baseY + Math.cos(uf.bob * 0.95) * 9;
+
+        if (uf.shotsRemaining > 0 && uf.x < canvas.width - 60) {
+          uf.shotCooldown -= dt;
+          if (uf.shotCooldown <= 0) {
+            uf.shotsRemaining -= 1;
+            uf.shotCooldown = 1.45;
+            const aimX = skater.x + skater.w * 0.5 + (Math.random() - 0.5) * 42;
+            const aimY = GROUND_Y - 18;
+            const dx = aimX - (uf.x + uf.w * 0.5);
+            const dy = aimY - (uf.y + uf.h);
+            const dist = Math.hypot(dx, dy) || 1;
+            const shotSpd = 355;
+            ufoShots.push({
+              x: uf.x + uf.w * 0.5 - 5,
+              y: uf.y + uf.h,
+              w: 10,
+              h: 10,
+              vx: (dx / dist) * shotSpd,
+              vy: (dy / dist) * shotSpd
+            });
+            sfx.ricochet();
+          }
+        }
+
+        if (overlap(pBox, uf, 3)) {
+          if (choloPowerTimer > 0) {
+            bumpStreak(2);
+            const pts = addScore(140);
+            addParticles(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, 26, 1.45);
+            addPopup(`OVNI BAJADO! +${pts}`, uf.x + uf.w * 0.5, uf.y - 10, 1.0);
+            shakeTimer = 0.22;
+            ufos.splice(i, 1);
+            sfx.explosion(1.2);
+            updateHud();
+            continue;
+          }
+          handlePlayerDamage(uf.x + uf.w * 0.5, uf.y + uf.h * 0.5, curH);
+        }
+      }
+
+      for (let i = ufoShots.length - 1; i >= 0; i--) {
+        const us = ufoShots[i];
+        us.x += us.vx * dt;
+        us.y += us.vy * dt;
+
+        if (overlap(pBox, us, 2)) {
+          ufoShots.splice(i, 1);
+          if (choloPowerTimer > 0) {
+            addParticles(us.x, us.y, 8, 0.7);
+            sfx.ricochet();
+            continue;
+          }
+          handlePlayerDamage(us.x, us.y, curH);
+          continue;
+        }
+
+        if (us.x < -30 || us.x > canvas.width + 30 || us.y > GROUND_Y + 10) {
+          ufoShots.splice(i, 1);
+        }
+      }
+
+      for (let i = extraLifeItems.length - 1; i >= 0; i--) {
+        const el = extraLifeItems[i];
+        el.x -= speed * dt;
+        el.bob += dt * 4.8;
+        el.y = el.baseY + Math.sin(el.bob) * 4;
+        if (hasActivePower()) {
+          if (el.x < -30) extraLifeItems.splice(i, 1);
+          continue;
+        }
+        if (overlap(pBox, el, 0)) {
+          if (lives < MAX_LIVES) {
+            lives += 1;
+          }
+          lifeStarTimer = LIFE_STAR_DURATION;
+          bgmStep = 0;
+          startBgmLoop("life_star");
+          const pts = addScore(120);
+          addPopup(`1-UP TURBO! +${pts}`, el.x + el.w * 0.5, el.y - 10, 1.1);
+          trickBanner = `1-UP TURBO! +${pts}`;
+          trickTimer = 1.05;
+          addParticles(el.x + el.w * 0.5, el.y + el.h * 0.5, 18, 1.2);
+          sfx.lifeGain();
+          extraLifeItems.splice(i, 1);
+          updateHud();
+          continue;
+        }
+        if (el.x < -30) extraLifeItems.splice(i, 1);
+      }
+
+      for (let i = bonuses.length - 1; i >= 0; i--) {
+        const bn = bonuses[i];
+        bn.x -= speed * dt;
+        bn.spin += dt * (bn.superCoin ? 9.5 : 7);
+        const bBox = { x: bn.x - bn.r, y: bn.y - bn.r, w: bn.r * 2, h: bn.r * 2 };
+        if (overlap(pBox, bBox, 0)) {
+          if (bn.superCoin) {
+            bumpStreak(1);
+            const pts = recordCoinPoints(125, bn.x, bn.y);
+            const mult = getMultiplier();
+            addPopup(`SÚPER MONEDA x${mult} +${pts}`, bn.x, bn.y - 12, 1.05);
+            trickBanner = `SÚPER MONEDA x${mult} +${pts}`;
+            trickTimer = 0.9;
+            addParticles(bn.x, bn.y, 18, 1.25);
+            sfx.superCoin();
+          } else {
+            const pts = recordCoinPoints(50, bn.x, bn.y);
+            addPopup(`+${pts}`, bn.x, bn.y - 10, 0.65);
+            addParticles(bn.x, bn.y, 12, 0.9);
+            sfx.coin();
+          }
+          bonuses.splice(i, 1);
+          updateHud();
+          continue;
+        }
+        if (bn.x < -30) bonuses.splice(i, 1);
+      }
+
+      for (let i = plantItems.length - 1; i >= 0; i--) {
+        const pl = plantItems[i];
+        pl.x -= speed * dt;
+        pl.bob += dt * 5.2;
+        pl.y = pl.baseY + Math.sin(pl.bob) * 5;
+        if (overlap(pBox, pl, 0)) {
+          bumpStreak(1);
+          const pts = addScore(pl.pts);
+          const mult = getMultiplier();
+          trickBanner = `x${mult} +${pts}`;
+          trickTimer = 1.0;
+          addPopup(`x${mult} +${pts}`, pl.x + pl.w * 0.5, pl.y - 12, 1.0);
+          addParticles(pl.x + pl.w * 0.5, pl.y + pl.h * 0.5, 16, 1.1);
+          spawnPorroFromWeed(pl.x + pl.w * 0.5, pl.y + pl.h * 0.5);
+          sfx.plant();
+          plantItems.splice(i, 1);
+          updateHud();
+          continue;
+        }
+        if (pl.x < -35) plantItems.splice(i, 1);
+      }
+
+      for (let i = chelitaItems.length - 1; i >= 0; i--) {
+        const ch = chelitaItems[i];
+        ch.x -= speed * dt;
+        ch.bob += dt * 6;
+        ch.y = ch.baseY + Math.sin(ch.bob) * 6;
+        if (hasActivePower()) {
+          if (ch.x < -30) chelitaItems.splice(i, 1);
+          continue;
+        }
+        if (overlap(pBox, ch, 0)) {
+          choloPowerTimer = TENDIDO_DURATION;
+          skater.shootCooldown = 0;
+          bgmStep = 0;
+          startBgmLoop("star");
+          bumpStreak(1);
+          const pts = addScore(60);
+          trickBanner = `TENDIDO! +${pts}`;
+          trickTimer = 1.1;
+          addPopup("TENDIDO!", skater.x + skater.w * 0.5, skater.y - skater.h - 28, 1.1);
+          addParticles(ch.x + ch.w * 0.5, ch.y + ch.h * 0.5, 24, 1.35);
+          sfx.tendidoPower();
+          chelitaItems.splice(i, 1);
+          updateHud();
+          continue;
+        }
+        if (ch.x < -30) chelitaItems.splice(i, 1);
+      }
+
+      for (let i = porroItems.length - 1; i >= 0; i--) {
+        const pr = porroItems[i];
+        pr.x -= speed * dt;
+        pr.bob += dt * 5.8;
+        pr.y = pr.baseY + Math.sin(pr.bob) * 4;
+        if (overlap(pBox, pr, 0)) {
+          bumpStreak(1);
+          const pts = addScore(pr.pts);
+          const mult = getMultiplier();
+          trickBanner = `PORRO x${mult} +${pts}`;
+          trickTimer = 0.95;
+          addPopup(`PORRO x${mult} +${pts}`, pr.x + pr.w * 0.5, pr.y - 10, 0.95);
+          addParticles(pr.x + pr.w * 0.5, pr.y + pr.h * 0.5, 14, 1.0);
+          sfx.porro();
+          porroItems.splice(i, 1);
+          updateHud();
+          continue;
+        }
+        if (pr.x < -35) porroItems.splice(i, 1);
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.x -= (speed + (ob.extraSpeed || 0)) * dt;
+        if (ob.hitFlash > 0) ob.hitFlash = Math.max(0, ob.hitFlash - dt);
+
+        if (ob.type === "ghost") {
+          ob.phase += dt * 5.8;
+          ob.y = ob.baseY + Math.sin(ob.phase) * 16;
+        } else if (ob.type === "manhole" && Math.random() < 0.25) {
+          addParticles(ob.x + 12 + Math.random() * (ob.w - 24), ob.y, 1, 0.35);
+        }
+
+        if (ob.type === "overhead" && ob.hasTopRamp && !ob.topRampLaunched) {
+          const rampW = Math.min(34, ob.w * 0.36);
+          const rampH = 12;
+          const rampStartX = ob.x + ob.w - rampW - 4;
+          const footLeft = skater.x + 6;
+          const footRight = skater.x + skater.w - 6;
+          if (footRight >= rampStartX && footLeft <= ob.x + ob.w && Math.abs(skater.y - ob.y) <= 5) {
+            const t = Math.max(0, Math.min(1, (footRight - rampStartX) / rampW));
+            const slopeY = ob.y - t * rampH;
+            if (t >= 0.65) {
+              ob.topRampLaunched = true;
+              skater.y = slopeY - 1;
+              skater.vy = -780;
+              skater.jumpsLeft = 2;
+              skater.powerslideTimer = 0;
+              skater.elevatedSourceY = Math.min(skater.elevatedSourceY, slopeY - 35);
+              skater.wasElevatedInAir = true;
+              skater.trickType = "launch";
+              skater.trickTilt = -0.15;
+              addParticles(ob.x + ob.w - 4, slopeY, 12, 1.15);
+              const rPts = addScore(20);
+              addPopup(`RAMPA CAJA! +${rPts}`, ob.x + ob.w * 0.5, slopeY - 22, 0.78);
+              sfx.surfaceLaunch();
+              updateHud();
+            } else {
+              skater.y = Math.min(skater.y, slopeY);
+            }
+          }
+        }
+
+        if (!passedObstacleIds.has(ob.id) && ob.x + ob.w < skater.x) {
+          passedObstacleIds.add(ob.id);
+          bumpStreak(1);
+          if (!groundedNow && skater.trickType !== "none") {
+            awardTrick("AIR CLEAR", 15);
+          } else {
+            addScore(10);
+            updateHud();
+          }
+        }
+
+        if (
+          (ob.type === "rail" || ob.type === "box") &&
+          !ducking &&
+          skater.y <= ob.y + 3.0 &&
+          skater.y >= ob.y - 3 &&
+          skater.x + skater.w - 6 >= ob.x + 2 &&
+          skater.x + 6 <= ob.x + ob.w - 2
+        ) {
+          continue;
+        }
+
+        if (ob.type === "overhead" && isRidingOverheadBlock(ob)) {
+          continue;
+        }
+
+        if (overlap(pBox, ob, 3)) {
+          if (choloPowerTimer > 0 && !isBoxObstacle(ob)) {
+            const isPatrolHit = ob.type === "patrol";
+            bumpStreak(1);
+            const pts = addScore(35);
+            addParticles(ob.x + ob.w * 0.5, ob.y + ob.h * 0.5, isPatrolHit ? 26 : 18, isPatrolHit ? 1.4 : 1.3);
+            if (isPatrolHit) {
+              addPopup(`FUCK PUERCO! +${pts}`, ob.x + ob.w * 0.5, ob.y - 12, 1.05);
+              shakeTimer = 0.2;
+              sfx.explosion(1.0);
+            } else {
+              sfx.knockdown();
+            }
+            obstacles.splice(i, 1);
+            trickBanner = isPatrolHit ? `FUCK PUERCO! +${pts}` : `TENDIDO! +${pts}`;
+            trickTimer = 0.85;
+            updateHud();
+            continue;
+          }
+
+          if (invulnTimer > 0) continue;
+
+          const centerX = ob.x + ob.w * 0.5;
+          const centerY = ob.y + ob.h * 0.5;
+          const ended = handlePlayerDamage(centerX, centerY, curH);
+          if (ended && state === "gameover") {
+            break;
+          }
+          continue;
+        }
+
+        if (ob.x + ob.w < -140) {
+          obstacles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawCity(night) {
+      const spotNum = getSpot();
+      const bFill = night ? "#0d0d13" : "#e5e7eb";
+      const bStroke = night ? "#1f202c" : "#cbd5e1";
+      const winOn = night
+        ? (spotNum % 2 === 0 ? "#373c52" : "#2a2d3d")
+        : (spotNum % 2 === 0 ? "#b8c2cf" : "#cbd5e1");
+
+      buildings.forEach((b) => {
+        const topY = GROUND_Y - b.h;
+        ctx.fillStyle = bFill;
+        ctx.fillRect(b.x, topY, b.w, b.h);
+
+        ctx.strokeStyle = bStroke;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(b.x + 0.5, topY + 0.5, b.w - 1, b.h - 1);
+
+        if (b.antenna) {
+          ctx.fillStyle = bStroke;
+          ctx.fillRect(b.x + Math.floor(b.w * 0.5), topY - 16, 2, 16);
+          if (Math.floor(animClock * 3) % 2 === 0) {
+            ctx.fillRect(b.x + Math.floor(b.w * 0.5) - 1, topY - 19, 4, 3);
+          }
+        }
+
+        const cols = Math.max(2, Math.floor((b.w - 16) / 18));
+        const rows = Math.max(2, Math.floor((b.h - 24) / 22));
+        ctx.fillStyle = winOn;
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const on = b.wins[idx % b.wins.length];
+            idx++;
+            if (!on) continue;
+            const wx = b.x + 10 + c * 18;
+            const wy = topY + 12 + r * 22;
+            ctx.fillRect(wx, wy, 8, 11);
+          }
+        }
+      });
+    }
+
+    function drawPlatforms(fg, bg, dim) {
+      platforms.forEach((pl) => {
+        ctx.fillStyle = fg;
+        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+
+        ctx.fillStyle = bg;
+        for (let sx = pl.x + 8; sx < pl.x + pl.w - 10; sx += 18) {
+          ctx.fillRect(sx, pl.y + 3, 10, 2);
+        }
+
+        ctx.fillStyle = dim;
+        ctx.fillRect(pl.x + 4, pl.y + pl.h, 3, 7);
+        ctx.fillRect(pl.x + pl.w - 7, pl.y + pl.h, 3, 7);
+      });
+    }
+
+    function drawBoosters() {
+      boosters.forEach((bo) => {
+        const activePulse = bo.pulseTimer > 0 ? 4 : 0;
+        ctx.save();
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(bo.x, bo.y - activePulse, bo.w, bo.h + activePulse);
+
+        ctx.fillStyle = "#fb923c";
+        for (let cx = bo.x + 3; cx < bo.x + bo.w - 3; cx += 9) {
+          ctx.beginPath();
+          ctx.moveTo(cx, bo.y + bo.h - 1 - activePulse);
+          ctx.lineTo(cx + 4, bo.y - 2 - activePulse);
+          ctx.lineTo(cx + 8, bo.y + bo.h - 1 - activePulse);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawRamps(fg, bg, dim) {
+      ramps.forEach((rm) => {
+        ctx.save();
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(rm.x, GROUND_Y);
+        ctx.lineTo(rm.x + rm.w, GROUND_Y - rm.h);
+        ctx.lineTo(rm.x + rm.w, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = (rm.tier === "tall" || rm.tier === "mega") ? "#facc15" : "#38bdf8";
+        ctx.lineWidth = (rm.tier === "tall" || rm.tier === "mega") ? 2.8 : 2;
+        ctx.beginPath();
+        ctx.moveTo(rm.x, GROUND_Y - 1);
+        ctx.lineTo(rm.x + rm.w, GROUND_Y - rm.h);
+        ctx.stroke();
+
+        ctx.fillStyle = bg;
+        const steps = rm.tier === "mega" ? 6 : rm.tier === "tall" ? 5 : 3;
+        for (let i = 1; i <= steps; i++) {
+          const rx = rm.x + (rm.w * i) / (steps + 1);
+          const ry = GROUND_Y - (rm.h * i) / (steps + 1);
+          ctx.fillRect(rx - 2, ry + 4, 4, 2);
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawTrampolines(fg, bg, dim) {
+      trampolines.forEach((tr) => {
+        const compress = tr.bounceTimer > 0 ? Math.sin((tr.bounceTimer / 0.24) * Math.PI) * 5 : 0;
+        const topPadY = tr.y + compress;
+
+        ctx.save();
+        ctx.fillStyle = dim;
+        ctx.fillRect(tr.x + 3, tr.y + 4, 3, tr.h - 4);
+        ctx.fillRect(tr.x + tr.w - 6, tr.y + 4, 3, tr.h - 4);
+        ctx.fillRect(tr.x + 1, tr.y + tr.h - 2, tr.w - 2, 2);
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tr.x + 8, tr.y + tr.h - 2);
+        ctx.lineTo(tr.x + 14, topPadY + 3);
+        ctx.lineTo(tr.x + 20, tr.y + tr.h - 2);
+        ctx.lineTo(tr.x + 26, topPadY + 3);
+        ctx.lineTo(tr.x + 32, tr.y + tr.h - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(tr.x, topPadY, tr.w, 4);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(tr.x + 4, topPadY + 1, tr.w - 8, 1.5);
+        ctx.restore();
+      });
+    }
+
+    function drawOverheadBlock(ob, fg, bg, dim) {
+      ctx.fillStyle = dim;
+      ctx.fillRect(ob.x + 14, 0, 2, ob.y);
+      ctx.fillRect(ob.x + ob.w - 16, 0, 2, ob.y);
+
+      ctx.fillStyle = fg;
+      ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(ob.x, ob.y, ob.w, 4);
+
+      if (ob.hasTopRamp) {
+        const rampW = Math.min(34, ob.w * 0.36);
+        const rampH = 12;
+        const rStartX = ob.x + ob.w - rampW - 4;
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(rStartX, ob.y);
+        ctx.lineTo(ob.x + ob.w - 4, ob.y - rampH);
+        ctx.lineTo(ob.x + ob.w - 4, ob.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = bg;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(ob.x + 6, ob.y + 8, ob.w - 12, ob.h - 14);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(ob.x + 12, ob.y + 14, 6, 6);
+      ctx.fillRect(ob.x + ob.w - 18, ob.y + 14, 6, 6);
+      ctx.fillRect(ob.x + 12, ob.y + ob.h - 18, 6, 6);
+      ctx.fillRect(ob.x + ob.w - 18, ob.y + ob.h - 18, 6, 6);
+
+      const midX = ob.x + Math.floor(ob.w * 0.5);
+      const midY = ob.y + Math.floor(ob.h * 0.5) + 2;
+      ctx.fillRect(midX - 14, midY - 3, 28, 6);
+      ctx.fillRect(midX - 3, midY - 14, 6, 28);
+    }
+
+    function drawBarricade(ob, fg, bg) {
+      const fill = ob.hitFlash > 0 ? bg : fg;
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.fillRect(ob.x + 4, ob.y + 12, 4, ob.h - 12);
+      ctx.fillRect(ob.x + ob.w - 8, ob.y + 12, 4, ob.h - 12);
+
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(ob.x, ob.y + 2, ob.w, 10);
+      ctx.fillStyle = "#111827";
+      for (let sx = ob.x + 4; sx < ob.x + ob.w - 4; sx += 12) {
+        ctx.fillRect(sx, ob.y + 2, 6, 10);
+      }
+      ctx.restore();
+    }
+
+    function drawCapBackwards(x, topY, fg, bg) {
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(x + 16, topY - 2, 11, Math.PI, 0);
+      ctx.lineTo(x + 27, topY);
+      ctx.lineTo(x + 5, topY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x + 10, topY - 10);
+      ctx.lineTo(x + 7, topY - 20);
+      ctx.lineTo(x + 14, topY - 12);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x + 20, topY - 10);
+      ctx.lineTo(x + 25, topY - 20);
+      ctx.lineTo(x + 24, topY - 11);
+      ctx.fill();
+
+      ctx.fillRect(x - 4, topY - 3, 12, 3);
+      ctx.fillRect(x - 4, topY - 2, 3, 2);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 6, topY - 1, 20, 1);
+    }
+
+    function drawDevilTail(x, y, bodyColor) {
+      const wag = Math.sin(animClock * 15) * 3.5;
+      const baseX = x + 3;
+      const baseY = y - 16;
+      const midX = x - 8;
+      const midY = baseY - 4 + wag * 0.5;
+      const tipX = x - 14;
+      const tipY = baseY - 10 + wag;
+
+      ctx.save();
+      ctx.strokeStyle = bodyColor;
+      ctx.fillStyle = bodyColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(tipX - 5, tipY - 3);
+      ctx.lineTo(tipX + 2, tipY - 4);
+      ctx.lineTo(tipX - 1, tipY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSkateboardUnit(bodyColor, accentColor, isTendido, hasRearFlame = false) {
+      ctx.save();
+      ctx.shadowBlur = 0;
+
+      if (hasRearFlame) {
+        const flicker = 0.8 + Math.sin(animClock * 48) * 0.28;
+        const len = (24 + Math.cos(animClock * 38) * 6) * flicker;
+        ctx.fillStyle = "#ea580c";
+        ctx.beginPath();
+        ctx.moveTo(-21, -2.5);
+        ctx.lineTo(-21 - len, -5.5);
+        ctx.lineTo(-21 - len * 1.15, 0.2);
+        ctx.lineTo(-21 - len * 0.85, 4.2);
+        ctx.lineTo(-21, 2.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(-21, -1.5);
+        ctx.lineTo(-21 - len * 0.65, -2.8);
+        ctx.lineTo(-21 - len * 0.78, 0.2);
+        ctx.lineTo(-21 - len * 0.55, 2.4);
+        ctx.lineTo(-21, 1.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.moveTo(-21.5, -2.4);
+      ctx.quadraticCurveTo(-16.5, 0.3, -11.5, 0.5);
+      ctx.lineTo(11.5, 0.5);
+      ctx.quadraticCurveTo(16.5, 0.2, 21.5, -2.8);
+      ctx.lineTo(22.2, -0.4);
+      ctx.quadraticCurveTo(16.8, 3.0, 11.5, 3.2);
+      ctx.lineTo(-11.5, 3.2);
+      ctx.quadraticCurveTo(-16.8, 3.1, -22.2, 0.1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-18, -0.3);
+      ctx.quadraticCurveTo(-14, 1.4, -9, 1.6);
+      ctx.lineTo(9, 1.6);
+      ctx.quadraticCurveTo(14, 1.4, 18, -0.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = bodyColor;
+      ctx.fillStyle = bodyColor;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-11.5, 2.8);
+      ctx.lineTo(-10.2, 5.8);
+      ctx.moveTo(11.5, 2.8);
+      ctx.lineTo(10.2, 5.8);
+      ctx.stroke();
+
+      ctx.fillRect(-13.5, 2.7, 4.2, 1.4);
+      ctx.fillRect(9.3, 2.7, 4.2, 1.4);
+
+      const wheels = [-13.2, -8.4, 8.4, 13.2];
+      wheels.forEach((wx) => {
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.arc(wx, 6.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(wx, 6.5, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (isTendido) {
+        ctx.fillStyle = bodyColor;
+        for (let s = 0; s < 4; s++) {
+          const ang = animClock * 11 + (s * Math.PI) / 2;
+          const sx = Math.cos(ang) * 26;
+          const sy = 2 + Math.sin(ang) * 11;
+          ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawSkater(fg, bg, dim) {
+      const grounded = isStandingOnAnySurface();
+      const absorbingKnees = grounded && kneeAbsorbTimer > 0;
+      const sliding = grounded && skater.powerslideTimer > 0;
+      const crouched = (ducking && grounded) || sliding || absorbingKnees;
+      const curH = crouched ? skater.duckH : skater.h;
+      const topY = skater.y - curH;
+
+      const isTendido = choloPowerTimer > 0;
+      const isInvuln = invulnTimer > 0 && !isTendido;
+
+      if (isInvuln && Math.floor(animClock * 20) % 2 === 0) {
+        return;
+      }
+
+      const blinkPhase = Math.floor(animClock * 36) % 3;
+      const bodyColor = isTendido
+        ? (blinkPhase === 1 ? dim : fg)
+        : fg;
+      const accentColor = isTendido && blinkPhase === 2 ? fg : bg;
+
+      ctx.save();
+      if (isTendido) {
+        const pulse = 8 + Math.sin(animClock * 32) * 5;
+        ctx.shadowColor = fg;
+        ctx.shadowBlur = 12 + pulse;
+
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.5;
+        const cx = skater.x + skater.w * 0.5;
+        const cy = skater.y - curH * 0.55;
+        for (let r = 0; r < 6; r++) {
+          const a = animClock * 8 + (r * Math.PI) / 3;
+          const r1 = 24 + (r % 2) * 4;
+          const r2 = r1 + 6 + Math.sin(animClock * 24 + r) * 3;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+      }
+
+      if (sliding) {
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(skater.x - 32, skater.y - 1);
+        ctx.lineTo(skater.x + 12, skater.y - 1);
+        ctx.stroke();
+
+        ctx.strokeStyle = dim;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(skater.x - 22, skater.y - 4);
+        ctx.lineTo(skater.x + 6, skater.y - 4);
+        ctx.stroke();
+      }
+
+      drawDevilTail(skater.x, skater.y, bodyColor);
+      drawCapBackwards(skater.x + 1, topY, bodyColor, accentColor);
+
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(skater.x + 2, topY, 30, curH - 11);
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(skater.x + 21, topY + 5, 5, 4);
+
+      if (absorbingKnees) {
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(skater.x + 6, skater.y - 12);
+        ctx.lineTo(skater.x + 13, skater.y - 8);
+        ctx.lineTo(skater.x + 19, skater.y - 12);
+        ctx.moveTo(skater.x + 18, skater.y - 12);
+        ctx.lineTo(skater.x + 25, skater.y - 8);
+        ctx.lineTo(skater.x + 30, skater.y - 12);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = bodyColor;
+      if (!grounded) {
+        ctx.fillRect(skater.x + 7, skater.y - 11, 7, 6);
+        ctx.fillRect(skater.x + 21, skater.y - 12, 7, 7);
+      } else if (absorbingKnees) {
+        ctx.fillRect(skater.x + 9, skater.y - 11, 8, 5);
+        ctx.fillRect(skater.x + 22, skater.y - 11, 8, 5);
+      } else if (sliding) {
+        ctx.fillRect(skater.x + 6, skater.y - 11, 8, 5);
+        ctx.fillRect(skater.x + 21, skater.y - 11, 8, 5);
+      } else {
+        const step = Math.floor(animClock * 16) % 2;
+        ctx.fillRect(skater.x + 7, skater.y - 11, 7, step === 0 ? 6 : 4);
+        ctx.fillRect(skater.x + 21, skater.y - 11, 7, step === 1 ? 6 : 4);
+      }
+
+      const deckY = skater.y - 4.5;
+      const hasFlame = skateFlameTimer > 0;
+      ctx.save();
+      if (skater.flipAngle > 0) {
+        ctx.translate(skater.x + skater.w * 0.5, deckY);
+        ctx.rotate(skater.trickTilt || 0);
+        if (skater.trickType === "shuvit") {
+          const sx = Math.max(0.24, Math.abs(Math.cos(skater.flipAngle)));
+          ctx.scale(sx, 1);
+        } else if (skater.trickType === "vertical") {
+          const sy = Math.max(0.24, Math.abs(Math.cos(skater.flipAngle)));
+          ctx.scale(1, sy);
+          ctx.rotate(skater.flipAngle * 0.5);
+        } else if (skater.trickType === "combo") {
+          const sx = Math.max(0.32, Math.abs(Math.cos(skater.flipAngle * 0.75)));
+          ctx.scale(sx, 1);
+          ctx.rotate(skater.flipAngle);
+        } else {
+          ctx.rotate(skater.flipAngle);
+        }
+        drawSkateboardUnit(bodyColor, accentColor, isTendido, hasFlame);
+      } else if (sliding) {
+        ctx.translate(skater.x + skater.w * 0.5, deckY);
+        ctx.rotate(0.46 * skater.powerslideDir);
+        ctx.scale(0.62, 1);
+        drawSkateboardUnit(bodyColor, accentColor, isTendido, hasFlame);
+      } else {
+        ctx.translate(skater.x + skater.w * 0.5, deckY);
+        if (!grounded && skater.trickType === "launch") {
+          ctx.rotate(skater.trickTilt || 0.08);
+        }
+        drawSkateboardUnit(bodyColor, accentColor, isTendido, hasFlame);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawWeedPlant(pl, fg, bg) {
+      const cx = pl.x + pl.w * 0.5;
+      const baseY = pl.y + pl.h - 2;
+      const leafMain = "#22c55e";
+      const leafBright = "#4ade80";
+      const leafVein = "#14532d";
+
+      ctx.save();
+      ctx.fillStyle = leafMain;
+      ctx.strokeStyle = leafVein;
+      ctx.lineWidth = 1.1;
+
+      function drawLeaflet(len, baseWidth, angleRad, fillCol = leafMain, originX = cx, originY = baseY - 6) {
+        ctx.save();
+        ctx.translate(originX, originY);
+        ctx.rotate(angleRad);
+        ctx.fillStyle = fillCol;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        const steps = 5;
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const yPos = -len * t;
+          const env = Math.sin(t * Math.PI);
+          const wOut = baseWidth * env;
+          ctx.lineTo(wOut, yPos + len * 0.03);
+          if (i < steps) {
+            ctx.lineTo(wOut * 0.62, yPos);
+          }
+        }
+        ctx.lineTo(0, -len - 2);
+        for (let i = steps; i >= 1; i--) {
+          const t = i / steps;
+          const yPos = -len * t;
+          const env = Math.sin(t * Math.PI);
+          const wOut = baseWidth * env;
+          if (i < steps) {
+            ctx.lineTo(-wOut * 0.62, yPos);
+          }
+          ctx.lineTo(-wOut, yPos + len * 0.03);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawLeaflet(29, 6.0, 0, leafBright, cx, baseY - 5);
+      drawLeaflet(25, 5.3, -0.52, leafMain, cx, baseY - 6);
+      drawLeaflet(25, 5.3, 0.52, leafMain, cx, baseY - 6);
+      drawLeaflet(20, 4.5, -1.02, leafMain, cx, baseY - 6);
+      drawLeaflet(20, 4.5, 1.02, leafMain, cx, baseY - 6);
+      drawLeaflet(15, 3.6, -1.42, leafBright, cx, baseY - 5);
+      drawLeaflet(15, 3.6, 1.42, leafBright, cx, baseY - 5);
+
+      ctx.fillStyle = leafVein;
+      ctx.fillRect(cx - 1.5, baseY - 6, 3, 6);
+      ctx.restore();
+    }
+
+    function drawChelitaBottle(ch, fg, bg) {
+      const x = ch.x;
+      const y = ch.y;
+      const bottleDark = "#5c2c16";
+      const bottleMid = "#7c3f1d";
+      const labelCream = "#fef3c7";
+
+      ctx.save();
+      ctx.fillStyle = bottleMid;
+      ctx.fillRect(x + 5, y, 6, 3);
+      ctx.fillRect(x + 4, y + 3, 8, 5);
+      ctx.fillStyle = bottleDark;
+      ctx.fillRect(x + 2, y + 8, 12, 16);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(x + 2, y + 8, 12, 16);
+
+      ctx.fillStyle = labelCream;
+      ctx.fillRect(x + 4, y + 12, 8, 6);
+      ctx.fillStyle = bottleDark;
+      ctx.fillRect(x + 5, y + 14, 6, 2);
+      ctx.restore();
+    }
+
+    function drawExtraLifeItem(el, fg, bg) {
+      const flashOn = Math.floor(animClock * 18) % 2 === 0;
+      const lifeBlue = "#3b82f6";
+      const lifeBright = "#93c5fd";
+      const fill = flashOn ? lifeBlue : lifeBright;
+      const stroke = flashOn ? "#1e3a8a" : "#ffffff";
+      const x = el.x;
+      const y = el.y + 3;
+      const w = el.w;
+      const h = 8;
+      const cx = x + w * 0.5;
+      const cy = y + h * 0.5;
+
+      ctx.save();
+
+      ctx.strokeStyle = lifeBlue;
+      ctx.lineWidth = 1.4;
+      const boltPhase = Math.floor(animClock * 18);
+      const outRays = [
+        [x - 2, y + 1, x - 9, y - 4],
+        [x - 2, y + h - 1, x - 9, y + h + 4],
+        [x + w + 2, y + 1, x + w + 9, y - 4],
+        [x + w + 2, y + h - 1, x + w + 9, y + h + 4],
+        [cx - 5, y - 2, cx - 8, y - 8],
+        [cx + 5, y - 2, cx + 8, y - 8],
+        [cx - 4, y + h + 4, cx - 7, y + h + 10],
+        [cx + 4, y + h + 4, cx + 7, y + h + 10]
+      ];
+      outRays.forEach(([x1, y1, x2, y2], idx) => {
+        if ((boltPhase + idx) % 3 === 0) return;
+        const jx = Math.sin(animClock * 35 + idx * 2.1) * 2.0;
+        const jy = Math.cos(animClock * 32 + idx * 1.7) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo((x1 + x2) * 0.5 + jx, (y1 + y2) * 0.5 + jy);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.2;
+
+      ctx.beginPath();
+      ctx.moveTo(x + 3, y);
+      ctx.lineTo(x + w - 3, y);
+      ctx.quadraticCurveTo(x + w + 1.5, y, x + w + 1.5, y + h * 0.5);
+      ctx.quadraticCurveTo(x + w + 1.5, y + h, x + w - 3, y + h);
+      ctx.lineTo(x + 3, y + h);
+      ctx.quadraticCurveTo(x - 1.5, y + h, x - 1.5, y + h * 0.5);
+      ctx.quadraticCurveTo(x - 1.5, y, x + 3, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = fill;
+      ctx.fillRect(x + 3, y - 2, 3, 2.5);
+      ctx.fillRect(x + w - 6, y - 2, 3, 2.5);
+
+      ctx.beginPath();
+      ctx.arc(x + 4.5, y + h + 2.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(x + w - 4.5, y + h + 2.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "900 7px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("1UP", cx, y - 4);
+      ctx.restore();
+    }
+
+    function drawUfo(uf, fg, bg) {
+      const x = uf.x;
+      const y = uf.y;
+      const flashed = uf.hitFlash > 0;
+      const fill = flashed ? bg : fg;
+
+      if (uf.shotsRemaining > 0 && uf.shotCooldown < 0.35 && Math.floor(animClock * 18) % 2 === 0) {
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x + uf.w * 0.5, y + uf.h);
+        ctx.lineTo(skater.x + skater.w * 0.5, GROUND_Y - 18);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = fill;
+      ctx.fillRect(x + 12, y, 20, 7);
+      ctx.fillRect(x + 2, y + 7, uf.w - 4, 8);
+      ctx.fillRect(x + 8, y + 15, uf.w - 16, 4);
+
+      if (flashed) {
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 12, y, 20, 7);
+        ctx.strokeRect(x + 2, y + 7, uf.w - 4, 8);
+      }
+
+      ctx.fillStyle = bg;
+      const lightAlt = Math.floor(animClock * 12) % 2 === 0;
+      ctx.fillRect(x + 8, y + 9, 4, 4);
+      ctx.fillRect(x + 20, y + 9, 4, 4);
+      ctx.fillRect(x + 32, y + 9, 4, 4);
+      ctx.fillStyle = fill;
+      ctx.fillRect(lightAlt ? x + 9 : x + 21, y + 10, 2, 2);
+    }
+
+    function drawPorro(pr, fg, bg) {
+      const x = pr.x;
+      const y = pr.y;
+      ctx.save();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(x + 4, y + 2, 18, 6);
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(x + 2, y + 2, 5, 6);
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 2, y + 2, 20, 6);
+      ctx.strokeStyle = "#451a03";
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y + 2);
+      ctx.lineTo(x + 7, y + 8);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(x + 22, y + 3, 2, 4);
+      ctx.fillStyle = fg;
+      if (Math.floor(animClock * 16) % 2 === 0) {
+        ctx.fillRect(x + 25, y + 1, 2, 2);
+        ctx.fillRect(x + 27, y + 5, 2, 2);
+      }
+      ctx.restore();
+    }
+
+    function drawMonkeySeboEffect(eff) {
+      if (!eff) return;
+      const alpha = Math.max(0.08, Math.min(1, (eff.life / eff.maxLife) * 1.25));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      eff.puffs.forEach((pf, idx) => {
+        const px = eff.x + pf.dx;
+        const py = eff.y + pf.dy + Math.sin(animClock * 16 + pf.phase) * 5;
+        const pr = pf.r * (0.75 + 0.35 * (1 - eff.life / eff.maxLife));
+        ctx.fillStyle = idx % 2 === 0 ? "#84cc16" : "#a3e635";
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#3f6212";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ecfccb";
+        ctx.beginPath();
+        ctx.arc(px - pr * 0.28, py - pr * 0.25, Math.max(2, pr * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 1.5;
+      eff.flies.forEach((fl) => {
+        const fx = fl.baseX + Math.sin(animClock * 24 + fl.phase) * 11;
+        const fy = fl.baseY + Math.cos(animClock * 28 + fl.phase) * 8;
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(fx - 2, fy - 1, 4, 3);
+        ctx.strokeStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(fx - 1, fy - 1);
+        ctx.lineTo(fx - 4, fy - 4);
+        ctx.moveTo(fx + 1, fy - 1);
+        ctx.lineTo(fx + 4, fy - 4);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawTagBombEffect(eff) {
+      if (!eff) return;
+      const alpha = Math.max(0.1, Math.min(1, (eff.life / eff.maxLife) * 1.3));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      eff.splatters.forEach((sp) => {
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(eff.x + sp.dx, eff.y + sp.dy, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#111827";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.font = "900 18px monospace";
+      ctx.textAlign = "center";
+      ctx.strokeText(eff.word, eff.x, eff.y + 4);
+      ctx.fillText(eff.word, eff.x, eff.y + 4);
+
+      ctx.restore();
+    }
+
+    function drawShockwaveBlast(blast) {
+      if (!blast) return;
+      const alpha = Math.max(0.08, Math.min(1, (blast.life / blast.maxLife) * 1.3));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(blast.x, blast.y, blast.radius, Math.PI, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(blast.x, blast.y, Math.max(8, blast.radius - 10), Math.PI, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLightningStorm() {
+      if (screenFlashTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.globalAlpha = Math.min(0.28, screenFlashTimer * 1.1);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < lightningBolts.length; i++) {
+        const bolt = lightningBolts[i];
+        if (bolt.delay > 0 || !bolt.pts || bolt.pts.length < 2) continue;
+        const alpha = Math.max(0.1, Math.min(1, (bolt.life / bolt.maxLife) * 1.4));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+        for (let p = 1; p < bolt.pts.length; p++) {
+          ctx.lineTo(bolt.pts[p].x, bolt.pts[p].y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+        for (let p = 1; p < bolt.pts.length; p++) {
+          ctx.lineTo(bolt.pts[p].x, bolt.pts[p].y);
+        }
+        ctx.stroke();
+
+        const tip = bolt.pts[bolt.pts.length - 1];
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(tip.x, tip.y, 9 + Math.sin(animClock * 40 + i) * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    function drawKamehamehaBeam(beam, fg, bg) {
+      if (!beam) return;
+      const ratio = Math.max(0.15, beam.life / beam.maxLife);
+      const startX = beam.x;
+      const startY = beam.y + beam.h * 0.5;
+      const endX = beam.endX || (startX + beam.w);
+      const endY = beam.endY ?? startY;
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const len = Math.max(12, Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+      const coreH = beam.h * (0.58 + 0.36 * Math.sin(animClock * 38));
+
+      ctx.save();
+      ctx.translate(startX, startY);
+      ctx.rotate(ang);
+      ctx.globalAlpha = Math.min(1, ratio * 1.25);
+
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(0, -coreH * 0.64, len, coreH * 1.28);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(2, -coreH * 0.44, Math.max(6, len - 4), coreH * 0.88);
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(6, -coreH * 0.2, Math.max(8, len - 10), Math.max(4, coreH * 0.4));
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(8, 0, coreH * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(8, 0, coreH * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawManhole(ob, fg, bg, dim) {
+      const x = ob.x;
+      const y = ob.y;
+      const puff = (animClock * 18) % 14;
+
+      ctx.save();
+      ctx.fillStyle = dim;
+      ctx.fillRect(x + 2, y + 2, ob.w - 4, ob.h - 2);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 1, y + 1, ob.w - 2, ob.h - 1);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 6, y + 4, ob.w - 12, ob.h - 6);
+
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 3; i++) {
+        const sx = x + 9 + i * 11;
+        const sy = y - 2 - ((puff + i * 4) % 14);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.sin(animClock * 8 + i) * 3, sy - 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTrashCan(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      const fill = ob.hitFlash > 0 ? bg : fg;
+
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.fillRect(x + 2, y, ob.w - 4, 5);
+      ctx.fillRect(x + 9, y - 3, 8, 3);
+      ctx.fillRect(x + 4, y + 6, ob.w - 8, ob.h - 6);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 7, y + 11, 2, ob.h - 15);
+      ctx.fillRect(x + 12, y + 11, 2, ob.h - 15);
+      ctx.fillRect(x + 17, y + 11, 2, ob.h - 15);
+      ctx.restore();
+    }
+
+    function drawCautionTape(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      const warnYellow = "#facc15";
+      const warnDark = "#111827";
+
+      ctx.save();
+      ctx.fillStyle = fg;
+      ctx.fillRect(x + 3, y - 8, 3, ob.h + 8);
+      ctx.fillRect(x + ob.w - 6, y - 8, 3, ob.h + 8);
+
+      ctx.fillStyle = warnYellow;
+      ctx.fillRect(x, y + 3, ob.w, 12);
+      ctx.strokeStyle = warnDark;
+      ctx.lineWidth = 2;
+      for (let sx = x - 8; sx < x + ob.w + 8; sx += 10) {
+        ctx.beginPath();
+        ctx.moveTo(sx, y + 15);
+        ctx.lineTo(sx + 8, y + 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPatrolCar(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      const sideAlt = Math.floor(animClock * 14) % 2 === 0;
+      const flashed = ob.hitFlash > 0;
+      const bodyFill = flashed ? bg : fg;
+      const bodyStroke = flashed ? fg : null;
+
+      ctx.fillStyle = bodyFill;
+      ctx.fillRect(x + 36, y - 6, 14, 6);
+      ctx.fillStyle = sideAlt ? fg : bg;
+      ctx.fillRect(x + 31, y - 9, 9, 3);
+      ctx.fillStyle = sideAlt ? bg : fg;
+      ctx.fillRect(x + 46, y - 9, 9, 3);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 31, y - 9, 24, 3);
+
+      ctx.fillStyle = bodyFill;
+      ctx.fillRect(x + 21, y, 44, 12);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 24, y + 2, 15, 8);
+      ctx.fillRect(x + 43, y + 2, 17, 8);
+
+      ctx.fillStyle = bodyFill;
+      ctx.fillRect(x, y + 12, ob.w, 14);
+      if (bodyStroke) {
+        ctx.strokeStyle = bodyStroke;
+        ctx.strokeRect(x, y - 6, 50, 6);
+        ctx.strokeRect(x + 21, y, 44, 12);
+        ctx.strokeRect(x, y + 12, ob.w, 14);
+      }
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 18, y + 14, 48, 8);
+      ctx.fillStyle = fg;
+      ctx.font = "bold 7px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("POLICE", x + 23, y + 20);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 1, y + 15, 4, 4);
+      ctx.fillRect(x + 1, y + 21, 5, 3);
+
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(x + 18, y + 27, 6.5, 0, Math.PI * 2);
+      ctx.arc(x + 66, y + 27, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(x + 18, y + 27, 2.5, 0, Math.PI * 2);
+      ctx.arc(x + 66, y + 27, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawGhost(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      const w = ob.w;
+      const h = ob.h;
+      const wave = Math.floor(animClock * 14) % 2 === 0;
+
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, y + w * 0.5, w * 0.5, Math.PI, 0);
+      ctx.lineTo(x + w, y + h - 4);
+      if (wave) {
+        ctx.lineTo(x + w * 0.75, y + h);
+        ctx.lineTo(x + w * 0.5, y + h - 4);
+        ctx.lineTo(x + w * 0.25, y + h);
+      } else {
+        ctx.lineTo(x + w * 0.75, y + h - 4);
+        ctx.lineTo(x + w * 0.5, y + h);
+        ctx.lineTo(x + w * 0.25, y + h - 4);
+      }
+      ctx.lineTo(x, y + h - 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 6, y + 9, 6, 7);
+      ctx.fillRect(x + 16, y + 9, 6, 7);
+      ctx.fillStyle = fg;
+      ctx.fillRect(x + 7, y + 11, 3, 3);
+      ctx.fillRect(x + 17, y + 11, 3, 3);
+    }
+
+    function drawHydrant(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      ctx.fillStyle = fg;
+      ctx.fillRect(x + 2, y + ob.h - 4, ob.w - 4, 4);
+      ctx.fillRect(x + 5, y + 8, ob.w - 10, ob.h - 12);
+      ctx.fillRect(x + 1, y + 12, 4, 5);
+      ctx.fillRect(x + ob.w - 5, y + 12, 4, 5);
+      ctx.fillRect(x + 4, y + 4, ob.w - 8, 4);
+      ctx.fillRect(x + 9, y, 4, 4);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 9, y + 13, 4, 4);
+    }
+
+    function drawDrone(ob, fg, bg) {
+      const x = ob.x;
+      const y = ob.y;
+      const rotorW = Math.floor(animClock * 24) % 2 === 0 ? 14 : 6;
+      ctx.fillStyle = fg;
+      ctx.fillRect(x + 8 - rotorW * 0.5, y, rotorW, 2);
+      ctx.fillRect(x + ob.w - 8 - rotorW * 0.5, y, rotorW, 2);
+      ctx.fillRect(x + 7, y + 2, 2, 4);
+      ctx.fillRect(x + ob.w - 9, y + 2, 2, 4);
+      ctx.fillRect(x + 3, y + 6, ob.w - 6, 9);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 6, y + 8, 5, 5);
+      if (Math.floor(animClock * 8) % 2 === 0) {
+        ctx.fillStyle = fg;
+        ctx.fillRect(x + 7, y + 9, 3, 3);
+      }
+    }
+
+    function drawCoin(bn, fg, bg) {
+      const scaleX = Math.max(0.28, Math.abs(Math.cos(bn.spin)));
+      const rx = bn.r * scaleX;
+      const ry = bn.r;
+      const coinFill = bn.superCoin ? "#facc15" : "#fbbf24";
+      const coinInner = bn.superCoin ? "#92400e" : "#78350f";
+
+      ctx.save();
+      if (bn.superCoin) {
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 10;
+      }
+
+      ctx.fillStyle = coinFill;
+      ctx.beginPath();
+      ctx.ellipse(bn.x, bn.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = coinInner;
+      ctx.lineWidth = bn.superCoin ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.ellipse(bn.x, bn.y, Math.max(1, rx * 0.65), ry * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = coinInner;
+      if (bn.superCoin) {
+        ctx.fillRect(bn.x - 1.5, bn.y - 5, 3, 10);
+        ctx.fillRect(bn.x - 4.5, bn.y - 1.5, 9, 3);
+      } else {
+        ctx.fillRect(bn.x - 1, bn.y - 4, 2, 8);
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const night = isNightSpot();
+      const spotNum = getSpot();
+      const bg = night ? "#000000" : "#f4f4f6";
+      const fg = night ? "#ffffff" : "#09090d";
+      const dim = night ? "#374151" : "#9ca3af";
+
+      syncGameOverControls();
+
+      ctx.save();
+      if (shakeTimer > 0) {
+        const mag = shakeTimer * 24;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawCity(night);
+
+      ctx.fillStyle = dim;
+      lamps.forEach((lm, idx) => {
+        ctx.fillRect(lm.x, GROUND_Y - lm.h, 3, lm.h);
+        ctx.fillRect(lm.x - 4, GROUND_Y - lm.h, 12, 3);
+        if (night && (spotNum + idx) % 2 === 0) {
+          ctx.save();
+          ctx.fillStyle = fg;
+          ctx.globalAlpha = 0.07;
+          ctx.beginPath();
+          ctx.moveTo(lm.x + 1.5, GROUND_Y - lm.h + 3);
+          ctx.lineTo(lm.x - 26, GROUND_Y);
+          ctx.lineTo(lm.x + 29, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+
+      ctx.fillStyle = dim;
+      for (let gx = -groundOffset; gx < canvas.width; gx += 44) {
+        ctx.fillRect(gx, GROUND_Y + 7, 18, 2);
+        ctx.fillRect(gx + 25, GROUND_Y + 14, 9, 2);
+      }
+
+      drawPlatforms(fg, bg, dim);
+
+      drawBoosters();
+
+      drawRamps(fg, bg, dim);
+
+      drawTrampolines(fg, bg, dim);
+
+      drawSkater(fg, bg, dim);
+
+      drawMonkeySeboEffect(monkeySeboEffect);
+
+      drawTagBombEffect(tagBombEffect);
+
+      drawShockwaveBlast(shockwaveBlast);
+
+      drawKamehamehaBeam(kamehamehaBeam, fg, bg);
+
+      shots.forEach((s) => {
+        ctx.fillStyle = s.powered ? "#facc15" : fg;
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+      });
+
+      ufoShots.forEach((us) => {
+        ctx.fillStyle = fg;
+        ctx.fillRect(us.x, us.y, us.w, us.h);
+        ctx.fillStyle = bg;
+        ctx.fillRect(us.x + 3, us.y + 3, us.w - 6, us.h - 6);
+      });
+
+      ufos.forEach((uf) => {
+        drawUfo(uf, fg, bg);
+      });
+
+      extraLifeItems.forEach((el) => {
+        drawExtraLifeItem(el, fg, bg);
+      });
+
+      bonuses.forEach((bn) => {
+        drawCoin(bn, fg, bg);
+      });
+
+      plantItems.forEach((pl) => {
+        drawWeedPlant(pl, fg, bg);
+      });
+
+      chelitaItems.forEach((ch) => {
+        drawChelitaBottle(ch, fg, bg);
+      });
+
+      porroItems.forEach((pr) => {
+        drawPorro(pr, fg, bg);
+      });
+
+      obstacles.forEach((ob) => {
+        ctx.fillStyle = fg;
+        if (ob.type === "overhead") {
+          drawOverheadBlock(ob, fg, bg, dim);
+        } else if (ob.type === "barricade") {
+          drawBarricade(ob, fg, bg);
+        } else if (ob.type === "patrol") {
+          drawPatrolCar(ob, fg, bg);
+        } else if (ob.type === "ghost") {
+          drawGhost(ob, fg, bg);
+        } else if (ob.type === "manhole") {
+          drawManhole(ob, fg, bg, dim);
+        } else if (ob.type === "trashcan") {
+          drawTrashCan(ob, fg, bg);
+        } else if (ob.type === "tape") {
+          drawCautionTape(ob, fg, bg);
+        } else if (ob.type === "hydrant") {
+          drawHydrant(ob, fg, bg);
+        } else if (ob.type === "drone") {
+          drawDrone(ob, fg, bg);
+        } else if (ob.type === "box") {
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ob.x + 1, ob.y + 1, ob.w - 2, ob.h - 2);
+          ctx.beginPath();
+          ctx.moveTo(ob.x + 4, ob.y + 4);
+          ctx.lineTo(ob.x + ob.w - 4, ob.y + ob.h - 4);
+          ctx.moveTo(ob.x + ob.w - 4, ob.y + 4);
+          ctx.lineTo(ob.x + 4, ob.y + ob.h - 4);
+          ctx.stroke();
+        } else if (ob.type === "rail") {
+          ctx.fillRect(ob.x, ob.y, ob.w, 5);
+          ctx.fillRect(ob.x + 4, ob.y + 5, 4, ob.h - 5);
+          ctx.fillRect(ob.x + ob.w - 8, ob.y + 5, 4, ob.h - 5);
+        } else if (ob.type === "cones") {
+          const cols = Math.max(1, Math.round(ob.w / 18));
+          for (let c = 0; c < cols; c++) {
+            const cx = ob.x + c * 18;
+            ctx.beginPath();
+            ctx.moveTo(cx + 2, ob.y + ob.h);
+            ctx.lineTo(cx + 9, ob.y);
+            ctx.lineTo(cx + 16, ob.y + ob.h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(cx, ob.y + ob.h - 3, 18, 3);
+          }
+        }
+      });
+
+      drawLightningStorm();
+
+      popups.forEach((pop) => {
+        ctx.save();
+        ctx.fillStyle = fg;
+        ctx.font = "900 13px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      });
+
+      particles.forEach((pt) => {
+        ctx.fillStyle = pt.color || fg;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      });
+
+      if (runSignatureTimer > 0 && state !== "idle" && state !== "gameover") {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "center";
+        ctx.fillStyle = fg;
+        ctx.font = "900 11px monospace";
+        ctx.fillText(
+          "Programado y diseñado por el fockin Razas, 2026. Kingcopas clicka MX",
+          canvas.width * 0.5,
+          56
+        );
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.fillStyle = fg;
+      ctx.font = "900 17px monospace";
+      ctx.fillText(`PTS ${pad5(score)}`, canvas.width * 0.5, 22);
+      ctx.font = "bold 11px monospace";
+      ctx.fillStyle = dim;
+      const multNow = getMultiplier();
+      ctx.fillText(
+        `RÉCORD ${pad5(Math.max(hiScore, Math.floor(score)))}${multNow > 1 ? ` · x${multNow}` : ""}`,
+        canvas.width * 0.5,
+        38
+      );
+      if (choloPowerTimer > 0) {
+        ctx.fillStyle = fg;
+        ctx.font = "900 12px monospace";
+        ctx.fillText(`TENDIDO!: ${choloPowerTimer.toFixed(1)}s`, canvas.width * 0.5, 54);
+      } else if (lifeStarTimer > 0) {
+        ctx.fillStyle = fg;
+        ctx.font = "900 12px monospace";
+        ctx.fillText(`1-UP TURBO: ${lifeStarTimer.toFixed(1)}s`, canvas.width * 0.5, 54);
+      }
+      ctx.restore();
+
+      if (trickBanner && state === "playing") {
+        ctx.save();
+        ctx.fillStyle = fg;
+        ctx.font = "900 13px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(trickBanner, skater.x - 10, skater.y - skater.h - 20);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      if (state === "idle") {
+        ctx.font = "900 22px monospace";
+        ctx.fillText("XTRATEGIK VANDALS SKATE 1.0", canvas.width / 2, 86);
+        ctx.font = "900 13px monospace";
+        ctx.fillText("PRESIONA BARRA ESPACIADORA O TOCA PARA INICIAR", canvas.width / 2, 114);
+        ctx.font = "11px monospace";
+        ctx.fillStyle = dim;
+        ctx.fillText("3 VIDAS · ESPACIO/TOCAR = SALTAR · ← = FRENONCITO · S = AGACHAR · A = DISPARAR · P = PAUSA", canvas.width / 2, 138);
+        ctx.font = "900 11px monospace";
+        ctx.fillStyle = fg;
+        ctx.fillText("Programado y diseñado por el fockin Razas, 2026. Kingcopas clicka MX", canvas.width / 2, 170);
+        ctx.font = "11px monospace";
+        ctx.fillStyle = dim;
+        ctx.fillText("YOUTUBE.COM/CINCORAZAS", canvas.width / 2, 188);
+      } else if (state === "countdown") {
+        if (cdStage === 0) {
+          ctx.font = "900 34px monospace";
+          ctx.fillText("TRUCHA HOMIE!", canvas.width / 2, 124);
+        } else if (cdStage === 1) {
+          ctx.font = "900 52px monospace";
+          ctx.fillText("3", canvas.width / 2, 132);
+        } else if (cdStage === 2) {
+          ctx.font = "900 52px monospace";
+          ctx.fillText("2", canvas.width / 2, 132);
+        } else if (cdStage === 3) {
+          ctx.font = "900 52px monospace";
+          ctx.fillText("1", canvas.width / 2, 132);
+        } else {
+          ctx.font = "900 44px monospace";
+          ctx.fillText("ARRE!", canvas.width / 2, 128);
+        }
+      } else if (state === "paused") {
+        ctx.font = "900 36px monospace";
+        ctx.fillText("PAUSA", canvas.width / 2, 118);
+        ctx.font = "bold 13px monospace";
+        ctx.fillStyle = dim;
+        ctx.fillText("Presiona P o el botón PAUSA para seguir rodando", canvas.width / 2, 146);
+      } else if (state === "gameover") {
+        const finalPts = Math.floor(score);
+        const bestPts = Math.max(hiScore, finalPts);
+        const gapPts = Math.max(0, bestPts - finalPts);
+        const brokeRecord = finalPts > 0 && finalPts >= bestPts;
+
+        ctx.font = "900 30px monospace";
+        ctx.fillText("MAMAS!", canvas.width / 2, 64);
+
+        ctx.font = "900 17px monospace";
+        ctx.fillText(`PUNTAJE FINAL: ${pad5(finalPts)}`, canvas.width / 2, 92);
+
+        ctx.font = "900 13px monospace";
+        ctx.fillStyle = brokeRecord ? fg : dim;
+        ctx.fillText(
+          brokeRecord
+            ? `NUEVO RÉCORD: ${pad5(bestPts)}`
+            : `RÉCORD A ROMPER: ${pad5(bestPts)} · TE FALTARON ${pad5(gapPts)} PTS`,
+          canvas.width / 2,
+          114
+        );
+
+        ctx.fillStyle = fg;
+        ctx.font = "900 12px monospace";
+        ctx.fillText("Xtrategik skate 1.0 · Hadyk skate", canvas.width / 2, 136);
+
+        ctx.font = "900 11px monospace";
+        ctx.fillStyle = fg;
+        ctx.fillText("Programado y diseñado por el fockin Razas, 2026. Kingcopas clicka MX", canvas.width / 2, 155);
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP") {
+        e.preventDefault();
+        togglePause();
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (state === "gameover") {
+          if (!isTouchDevice && gameOverLockTimer <= 0) {
+            ensureAudio();
+            prepareRun();
+          }
+          return;
+        }
+        ollieOrFlip();
+      } else if (e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        if (state === "gameover") return;
+        ollieOrFlip();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        if (state === "gameover") return;
+        triggerPowerslideTap();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        if (state === "playing") setDuckState(true);
+      } else if (e.code === "KeyA" || e.code === "Enter") {
+        e.preventDefault();
+        shoot();
+      } else if (e.code === "KeyR") {
+        if (state === "gameover" && gameOverLockTimer > 0) return;
+        ensureAudio();
+        prepareRun();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowDown" || e.code === "KeyS") {
+        setDuckState(false);
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (state === "gameover") return;
+      ollieOrFlip();
+    });
+
+    if (gameoverYtLink) {
+      gameoverYtLink.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      gameoverYtLink.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+    }
+
+    if (gameoverRetryBtn) {
+      gameoverRetryBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      gameoverRetryBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state !== "gameover" || gameOverLockTimer > 0) return;
+        ensureAudio();
+        prepareRun();
+      });
+    }
+
+    if (floatJumpBtn) {
+      floatJumpBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state === "gameover") return;
+        ollieOrFlip();
+      });
+    }
+
+    if (floatShootBtn) {
+      floatShootBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        shoot();
+      });
+    }
+
+    if (floatDuckBtn) {
+      floatDuckBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        duckTouchActive = true;
+        if (state === "playing") {
+          setDuckState(true);
+        }
+        ensureAudio();
+      }, { passive: false });
+
+      floatDuckBtn.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.touches.length === 0) {
+          duckTouchActive = false;
+          releaseDuckPointer();
+        }
+      }, { passive: false });
+
+      floatDuckBtn.addEventListener("touchcancel", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.touches.length === 0) {
+          duckTouchActive = false;
+          releaseDuckPointer();
+        }
+      }, { passive: false });
+
+      floatDuckBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType !== "touch") {
+          duckPointerId = e.pointerId;
+          if (typeof floatDuckBtn.setPointerCapture === "function") {
+            try {
+              floatDuckBtn.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+        }
+        if (state === "playing") {
+          setDuckState(true);
+        }
+        ensureAudio();
+      }, { passive: false });
+
+      floatDuckBtn.addEventListener("pointerup", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType !== "touch" && !duckTouchActive) {
+          releaseDuckPointer(e.pointerId);
+        }
+      }, { passive: false });
+
+      floatDuckBtn.addEventListener("pointercancel", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.pointerType !== "touch" && !duckTouchActive) {
+          releaseDuckPointer(e.pointerId);
+        }
+      }, { passive: false });
+    }
+
+    if (floatPauseBtn) {
+      floatPauseBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        togglePause();
+      });
+    }
+
+    document.getElementById("btnJump").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (state === "gameover") return;
+      ollieOrFlip();
+    });
+    document.getElementById("btnDuck").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      duckBtnPressed = true;
+      ensureAudio();
+      if (state === "playing") setDuckState(true);
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (duckTouchActive) return;
+      if (duckPointerId !== null && e.pointerId === duckPointerId) {
+        releaseDuckPointer(e.pointerId);
+      } else if (duckBtnPressed) {
+        duckBtnPressed = false;
+        setDuckState(false);
+      }
+    });
+    window.addEventListener("pointercancel", (e) => {
+      if (duckTouchActive) return;
+      if (duckPointerId !== null && e.pointerId === duckPointerId) {
+        releaseDuckPointer(e.pointerId);
+      } else if (duckBtnPressed) {
+        duckBtnPressed = false;
+        setDuckState(false);
+      }
+    });
+    window.addEventListener("blur", () => {
+      releaseDuckPointer();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        releaseDuckPointer();
+      }
+    });
+    document.getElementById("btnShoot").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      shoot();
+    });
+    btnPause.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      togglePause();
+    });
+    document.getElementById("btnRestart").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      prepareRun();
+    });
+    btnMute.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      btnMute.textContent = soundOn ? "AUDIO: ON" : "AUDIO: OFF";
+      btnMute.classList.toggle("active", soundOn);
+      if (soundOn) {
+        ensureAudio();
+        startBgmLoop(getDesiredBgmMode());
+      } else {
+        stopBgmLoop();
+      }
+    });
+    btnClearRec.addEventListener("click", (e) => {
+      e.stopPropagation();
+      records = [];
+      hiScore = 0;
+      try {
+        localStorage.removeItem(RECORDS_KEY);
+      } catch (_) {}
+      renderRecords();
+      updateHud(true);
+    });
+
+    renderRecords();
+    updateHud(true);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
